@@ -1,10 +1,11 @@
 import { Drivers } from '@/constants/drivers';
+import { FuelInfoMock } from '@/constants/fuel-reports';
+import { IdleReportsMock } from '@/constants/idle-reports';
+import { VehicleMaintenanceMock } from '@/constants/maintenance-reports';
+import { SpeedReportsMock } from '@/constants/speed-reports';
 import { TripsMock } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
-import { SpeedReportsMock } from '@/constants/speed-reports';
-import { IdleReportsMock } from '@/constants/idle-reports';
-import { FuelInfoMock } from '@/constants/fuel-reports';
-import { VehicleMaintenanceMock } from '@/constants/maintenance-reports';
+import { getTripStatus } from '@/utils/fleetStatus';
 
 // Utility function to check if date is within range
 const isDateInRange = (
@@ -32,11 +33,7 @@ export const ReportsService = {
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
         startTime: trip.start_time,
         endTime: trip.end_time,
-        status: trip.end_time
-          ? 'Completed'
-          : trip.start_time
-            ? 'In Progress'
-            : 'Scheduled',
+        status: getTripStatus(trip),
         distanceTravelled: trip.distance_travelled || 0,
         totalIdleTime: trip.total_idle_time || 0,
         scheduledStartTime: trip.scheduled_start_time,
@@ -64,7 +61,7 @@ export const ReportsService = {
       return {
         alertId: report.id,
         tripId: report.trip,
-        type: 'Speed Violation',
+        type: 'Speed Violation' as const,
         driverName: driver?.fullname || 'Unknown',
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
         speed: report.speed,
@@ -91,7 +88,7 @@ export const ReportsService = {
       return {
         alertId: report.id,
         tripId: report.trip,
-        type: 'Extended Idle Time',
+        type: 'Extended Idle Time' as const,
         driverName: driver?.fullname || 'Unknown',
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
         timestamp: report.timestamp,
@@ -109,7 +106,7 @@ export const ReportsService = {
   },
 
   // Fuel and Maintenance Reports
-  getFuelMaintenanceData: (startDate: Date, endDate: Date) => {
+  getExpenseData: (startDate: Date, endDate: Date) => {
     // Fuel Reports
     const fuelReports = FuelInfoMock.filter(
       (report) =>
@@ -122,7 +119,7 @@ export const ReportsService = {
 
       return {
         reportId: report.id,
-        type: 'Fuel',
+        type: 'Fuel' as const,
         tripId: report.trip,
         driverName: driver?.fullname || 'Unknown',
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
@@ -147,7 +144,7 @@ export const ReportsService = {
 
       return {
         reportId: report.id,
-        type: 'Maintenance',
+        type: 'Maintenance' as const,
         tripId: report.trip,
         driverName: driver?.fullname || 'Unknown',
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
@@ -161,25 +158,14 @@ export const ReportsService = {
       };
     });
 
-    return {
-      fuelReports,
-      maintenanceReports,
-      summary: {
-        totalFuelCost: fuelReports.reduce(
-          (sum, report) => sum + report.amount,
-          0
-        ),
-        totalMaintenanceCost: maintenanceReports.reduce(
-          (sum, report) => sum + report.amount,
-          0
-        ),
-        totalFuelQuantity: fuelReports.reduce(
-          (sum, report) => sum + report.quantity,
-          0
-        ),
-        maintenanceCount: maintenanceReports.length,
-        fuelTransactions: fuelReports.length,
-      },
-    };
+    return [...fuelReports, ...maintenanceReports];
   },
 };
+
+type RowOf<K extends keyof typeof ReportsService> = ReturnType<
+  (typeof ReportsService)[K]
+>[number];
+
+export type TripActivityRow = RowOf<'getTripActivityData'>;
+export type TripAlertRow = RowOf<'getTripAlertsData'>;
+export type ExpenseRow = RowOf<'getExpenseData'>;

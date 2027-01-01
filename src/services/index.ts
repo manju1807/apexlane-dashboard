@@ -1,10 +1,9 @@
-import type { Trip, VehicleMaintenance } from '../types/index';
-
 import { VehicleMaintenanceMock as Maintenance } from '@/constants/maintenance-reports';
 import { RoutesMock as Routes } from '@/constants/routes';
 import { TripsMock as Trips } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
 import { isTripDelayed } from '@/utils/fleetStatus';
+import type { Trip, VehicleMaintenance } from '../types/index';
 import { getOverviewMetrics } from './driver';
 
 export const getDashboardStats = () => {
@@ -42,3 +41,5 @@ export const getDashboardStats = () => {
     },
   };
 };
+
+export type DashboardStats = ReturnType<typeof getDashboardStats>;

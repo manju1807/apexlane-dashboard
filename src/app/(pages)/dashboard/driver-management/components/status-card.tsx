@@ -1,66 +1,45 @@
-// components/features/status-cards/index.tsx
-'use client';
-
-import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Battery, Signal, Shield, Clock, Car, UserX } from 'lucide-react';
-import { EnhancedDriver } from '@/types';
+import {
+  BatteryLow,
+  Clock,
+  type LucideIcon,
+  ShieldAlert,
+  Signal,
+  Truck,
+  UserRoundX,
+} from 'lucide-react';
+import { IconTile, type Tone } from '@/components/common/icon-tile';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import type { EnhancedDriver, OverviewMetrics } from '@/types';
 
 interface StatusCardsProps {
-  overviewMetrics: {
-    criticalIssues: {
-      lowBattery: number;
-      poorSignal: number;
-    };
-    licenseAlerts: {
-      expired: number;
-      expiringSoon: number;
-    };
-  };
+  overviewMetrics: OverviewMetrics;
   drivers: EnhancedDriver[];
 }
 
-const MetricRow = ({
-  icon: Icon,
-  iconColor,
-  label,
-  value,
-}: {
-  icon: React.ElementType;
-  iconColor: string;
-  label: string;
-  value: number;
-}) => (
-  <div className="flex justify-between items-center">
-    <div className="flex items-center space-x-2">
-      <Icon className={iconColor} size={16} />
-      <span className="text-sm">{label}</span>
-    </div>
-    <span>{value}</span>
-  </div>
-);
+interface StatusGroup {
+  title: string;
+  metrics: { icon: LucideIcon; tone: Tone; label: string; value: number }[];
+}
 
-export const StatusCards = ({ overviewMetrics, drivers }: StatusCardsProps) => {
-  const assignedDrivers = React.useMemo(
-    () => drivers.filter((d) => d.currentVehicle).length,
-    [drivers]
-  );
+export function StatusCards({ overviewMetrics, drivers }: StatusCardsProps) {
+  const { criticalIssues, licenseAlerts } = overviewMetrics;
+  const assigned = drivers.filter((driver) => driver.currentVehicle).length;
 
-  const cardData = [
+  const groups: StatusGroup[] = [
     {
       title: 'Device Status',
       metrics: [
         {
-          icon: Battery,
-          iconColor: 'text-warning-500',
+          icon: BatteryLow,
+          tone: 'warning',
           label: 'Low Battery',
-          value: overviewMetrics.criticalIssues.lowBattery,
+          value: criticalIssues.lowBattery,
         },
         {
           icon: Signal,
-          iconColor: 'text-warning-500',
+          tone: 'warning',
           label: 'Poor Signal',
-          value: overviewMetrics.criticalIssues.poorSignal,
+          value: criticalIssues.poorSignal,
         },
       ],
     },
@@ -68,52 +47,55 @@ export const StatusCards = ({ overviewMetrics, drivers }: StatusCardsProps) => {
       title: 'License Status',
       metrics: [
         {
-          icon: Shield,
-          iconColor: 'text-destructive-500',
+          icon: ShieldAlert,
+          tone: 'destructive',
           label: 'Expired',
-          value: overviewMetrics.licenseAlerts.expired,
+          value: licenseAlerts.expired,
         },
         {
           icon: Clock,
-          iconColor: 'text-warning-500',
+          tone: 'warning',
           label: 'Expiring Soon',
-          value: overviewMetrics.licenseAlerts.expiringSoon,
+          value: licenseAlerts.expiringSoon,
         },
       ],
     },
     {
       title: 'Vehicle Assignment',
       metrics: [
+        { icon: Truck, tone: 'primary', label: 'Assigned', value: assigned },
         {
-          icon: Car,
-          iconColor: 'text-primary-500',
-          label: 'Assigned',
-          value: assignedDrivers,
-        },
-        {
-          icon: UserX,
-          iconColor: 'text-muted-foreground',
+          icon: UserRoundX,
+          tone: 'info',
           label: 'Unassigned',
-          value: drivers.filter((d) => !d.currentVehicle).length,
+          value: drivers.length - assigned,
         },
       ],
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      {cardData.map((card, index) => (
-        <Card key={index} className="rounded-md">
-          <CardContent className="pt-6">
-            <h4 className="text-sm font-semibold mb-4">{card.title}</h4>
-            <div className="space-y-4">
-              {card.metrics.map((metric, metricIndex) => (
-                <MetricRow key={metricIndex} {...metric} />
+    <div className="@container">
+      <div className="reveal grid grid-cols-1 gap-4 @2xl:grid-cols-3">
+        {groups.map(({ title, metrics }) => (
+          <Card key={title} className="py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-sm">{title}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 px-4">
+              {metrics.map(({ icon, tone, label, value }) => (
+                <div key={label} className="flex items-center gap-3 text-sm">
+                  <IconTile icon={icon} tone={tone} size="sm" />
+                  <span>{label}</span>
+                  <span className="ml-auto font-medium tabular-nums">
+                    {value}
+                  </span>
+                </div>
               ))}
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
-};
+}

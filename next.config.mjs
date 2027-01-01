@@ -1,20 +1,8 @@
+/** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
-  transpilePackages: ['react-leaflet', 'leaflet'],
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-  },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: '2mb',
-    },
-  },
+  // Stops `next dev` from adding an AGENTS.md file to the repo.
+  agentRules: false,
 };
 
 export default nextConfig;

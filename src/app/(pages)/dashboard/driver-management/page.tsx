@@ -1,108 +1,82 @@
 'use client';
 
+import {
+  CircleCheck,
+  Navigation,
+  TriangleAlert,
+  UsersRound,
+} from 'lucide-react';
+import { useRef } from 'react';
+import { MetricGrid } from '@/components/common/metric-card';
+import { PageHeader } from '@/components/common/page-header';
 import { useDriver } from '@/hooks/useDriver';
-import { AlertTriangle, Clock, UserCheck, Users } from 'lucide-react';
-import React from 'react';
-import DriverDetailsPanel from './components/driver-panel';
-import { DriverTableContainer } from './components/driver-table';
-import MetricCard from './components/metric-card';
+import { prefersReducedMotion } from '@/utils/prefersReducedMotion';
+import { DriverPanel } from './components/driver-panel';
+import { DriverTable } from './components/driver-table';
 import { StatusCards } from './components/status-card';
 
-// Main DriverManagement Component
-const DriverManagement = () => {
-  const {
-    drivers,
-    selectedDrivers,
-    overviewMetrics,
-    selectDriver,
-    isLoading,
-    error,
-  } = useDriver();
-
-  React.useEffect(() => {
-    if (drivers.length > 0 && selectedDrivers.length === 0) {
-      selectDriver(drivers[0].id);
-    }
-  }, [drivers, selectedDrivers, selectDriver]);
-
+export default function DriverManagement() {
+  const { drivers, selectedDrivers, overviewMetrics, selectDriver } =
+    useDriver();
+  const panelRef = useRef<HTMLDivElement>(null);
   const selectedDriver =
-    drivers.find((d) => d.id === selectedDrivers[0]) || drivers[0];
+    drivers.find(({ id }) => id === selectedDrivers[0]) ?? drivers[0];
 
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
-
-  const metricsData = [
-    {
-      title: 'Total Drivers',
-      value: overviewMetrics?.totalCount || 0,
-      subtitle: 'Registered drivers',
-      icon: Users,
-      trend: 5,
-      color: 'primary',
-    },
-    {
-      title: 'Active Drivers',
-      value: overviewMetrics.activeCount,
-      subtitle: 'Currently on trip',
-      icon: UserCheck,
-      trend: 2,
-      color: 'success',
-    },
-    {
-      title: 'Available Drivers',
-      value: overviewMetrics.availableCount,
-      subtitle: 'Ready for dispatch',
-      icon: Clock,
-      trend: -3,
-      color: 'warning',
-    },
-    {
-      title: 'Critical Issues',
-      value: overviewMetrics.criticalIssues.total,
-      subtitle: 'Require attention',
-      icon: AlertTriangle,
-      color: 'destructive',
-    },
-  ];
+  const handleDriverSelect = (driverId: number) => {
+    selectDriver(driverId);
+    // On small screens the panel is above the table, out of view.
+    panelRef.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  };
 
   return (
-    <div className="md:max-w-[86rem] max-w-[100dvw] overflow-x-auto overflow-y-auto p-4">
-      <div className="h-full relative">
-        <div className="grid grid-cols-1 xl:grid-cols-[380px,minmax(0,1fr)] gap-4 h-full">
-          {/* Left Sidebar */}
-          <div className="space-y-4 p-4 overflow-y-auto bg-card rounded-md shadow-md">
-            <DriverDetailsPanel selectedDriver={selectedDriver} />
-          </div>
-
-          {/* Main Content */}
-          <div className="space-y-4">
-            {/* Metrics Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4">
-              {metricsData.map((metric) => (
-                <MetricCard key={metric.title} {...metric} />
-              ))}
-            </div>
-
-            {/* Secondary Metrics */}
-            <StatusCards overviewMetrics={overviewMetrics} drivers={drivers} />
-
-            {/* Actions and Table Section */}
-            <div className="min-h-[400px]">
-              <DriverTableContainer
-                data={drivers}
-                onDriverSelect={selectDriver}
-              />
-            </div>
-          </div>
+    <div className="reveal space-y-4">
+      <PageHeader
+        title="Drivers"
+        description="Status, safety and assignments of every driver"
+      />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[20rem_minmax(0,1fr)]">
+        <div ref={panelRef} className="min-w-0 scroll-mt-28">
+          {selectedDriver && <DriverPanel driver={selectedDriver} />}
+        </div>
+        <div className="min-w-0 space-y-4">
+          <MetricGrid
+            metrics={[
+              {
+                title: 'Total Drivers',
+                value: overviewMetrics.totalCount,
+                subtitle: 'Registered drivers',
+                icon: UsersRound,
+              },
+              {
+                title: 'Active Drivers',
+                value: overviewMetrics.activeCount,
+                subtitle: 'Currently on trip',
+                icon: Navigation,
+                color: 'info',
+              },
+              {
+                title: 'Available Drivers',
+                value: overviewMetrics.availableCount,
+                subtitle: 'Ready for dispatch',
+                icon: CircleCheck,
+                color: 'success',
+              },
+              {
+                title: 'Critical Issues',
+                value: overviewMetrics.criticalIssues.total,
+                subtitle: 'Require attention',
+                icon: TriangleAlert,
+                color: 'destructive',
+              },
+            ]}
+          />
+          <StatusCards overviewMetrics={overviewMetrics} drivers={drivers} />
+          <DriverTable data={drivers} onDriverSelect={handleDriverSelect} />
         </div>
       </div>
     </div>
   );
-};
-
-export default DriverManagement;
+}

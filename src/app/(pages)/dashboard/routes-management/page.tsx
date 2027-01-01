@@ -1,24 +1,30 @@
 'use client';
 
+import { Clock, Navigation, Route, TriangleAlert } from 'lucide-react';
+import { useMemo } from 'react';
+import { StatusBadge } from '@/components/common/status-badge';
+import type { DataTableColumn } from '@/components/data-table/use-data-table';
 import ManagementPage from '@/components/views/management/management-page';
-import StatusBadge from '@/components/views/management/status-badge';
-import { type RouteRow, getRouteRows } from '@/services/fleet';
-import type { ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, Clock, Navigation, Route } from 'lucide-react';
+import { getRouteRows, type RouteRow } from '@/services/fleet';
 
-const columns: ColumnDef<RouteRow>[] = [
+const columns: DataTableColumn<RouteRow>[] = [
   {
     header: 'Route',
+    id: 'route',
+    accessorFn: ({ name, from, to }) => `${name} ${from} ${to}`,
     cell: ({ row: { original } }) => (
       <>
-        <p className="font-medium text-foreground">{original.name}</p>
-        <p className="text-xs">
+        <p className="font-medium">{original.name}</p>
+        <p className="text-xs text-muted-foreground">
           {original.from} to {original.to}
         </p>
       </>
     ),
   },
   {
+    id: 'status',
+    filterFn: 'equalsString',
+    accessorKey: 'status',
     header: 'Status',
     cell: ({ row }) => <StatusBadge status={row.original.status} />,
   },
@@ -26,6 +32,8 @@ const columns: ColumnDef<RouteRow>[] = [
   { header: 'Vehicle', accessorKey: 'vehicle' },
   {
     header: 'Current Speed',
+    accessorKey: 'currentSpeed',
+    enableGlobalFilter: false,
     cell: ({ row: { original } }) =>
       original.currentSpeed === null ? (
         '—'
@@ -38,12 +46,14 @@ const columns: ColumnDef<RouteRow>[] = [
   },
   {
     header: 'Speed Limit',
+    accessorKey: 'speedLimit',
+    enableGlobalFilter: false,
     cell: ({ row }) => `${row.original.speedLimit} km/h`,
   },
 ];
 
 export default function RoutesManagement() {
-  const rows = getRouteRows();
+  const rows = useMemo(getRouteRows, []);
   const countOf = (status: RouteRow['status']) =>
     rows.filter((row) => row.status === status).length;
 
@@ -57,19 +67,19 @@ export default function RoutesManagement() {
           value: countOf('Active'),
           subtitle: 'With a trip in progress',
           icon: Navigation,
+          color: 'info',
         },
         {
           title: 'Scheduled',
           value: countOf('Scheduled'),
           subtitle: 'With a trip not started yet',
           icon: Clock,
-          color: 'warning',
         },
         {
           title: 'Speeding',
           value: rows.filter((row) => row.isSpeeding).length,
           subtitle: 'Above the speed limit now',
-          icon: AlertTriangle,
+          icon: TriangleAlert,
           color: 'destructive',
         },
         {
@@ -77,7 +87,6 @@ export default function RoutesManagement() {
           value: rows.length,
           subtitle: 'In the network',
           icon: Route,
-          color: 'success',
         },
       ]}
       rows={rows}

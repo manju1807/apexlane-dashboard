@@ -1,41 +1,33 @@
 'use client';
 
-import MetricCard from '@/app/(pages)/dashboard/driver-management/components/metric-card';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import type { RowData } from '@tanstack/react-table';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import DataTable from '@/components/views/reports/components/data-table';
-import type {
-  ColumnDef,
-  RowSelectionState,
-  SortingState,
-} from '@tanstack/react-table';
-import { type ComponentProps, useMemo, useState } from 'react';
-import type { Status } from './status-badge';
+  type MetricCardProps,
+  MetricGrid,
+} from '@/components/common/metric-card';
+import { PageHeader } from '@/components/common/page-header';
+import { SearchInput } from '@/components/common/search-input';
+import type { Status } from '@/components/common/status-badge';
+import { StatusFilter } from '@/components/common/status-filter';
+import { DataTable } from '@/components/data-table/data-table';
+import {
+  type DataTableColumn,
+  useDataTable,
+} from '@/components/data-table/use-data-table';
+import { Card } from '@/components/ui/card';
 
-const ALL = 'All';
-// Constants, because a new array on every render makes the table jump back to page 1.
-const NO_SORTING: SortingState = [];
-const NO_SELECTION: RowSelectionState = {};
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/;
-
-interface ManagementPageProps<T> {
+interface ManagementPageProps<T extends RowData> {
   title: string;
   description: string;
-  metrics: ComponentProps<typeof MetricCard>[];
+  metrics: MetricCardProps[];
   rows: T[];
-  columns: ColumnDef<T>[];
+  /** One column must have the id "status". */
+  columns: DataTableColumn<T>[];
   statuses: Status[];
   initialStatus?: Status;
 }
 
-export default function ManagementPage<T extends { status: Status }>({
+export default function ManagementPage<T extends RowData>({
   title,
   description,
   metrics,
@@ -44,97 +36,36 @@ export default function ManagementPage<T extends { status: Status }>({
   statuses,
   initialStatus,
 }: ManagementPageProps<T>) {
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<string>(initialStatus || ALL);
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
-
-  const showFirstPage = () =>
-    setPagination((current) => ({ ...current, pageIndex: 0 }));
-
-  // Filtered here, not in the table, so the table's row count stays correct.
-  const visibleRows = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return rows.filter(
-      (row) =>
-        (status === ALL || row.status === status) &&
-        Object.values(row).some(
-          (value) =>
-            typeof value === 'string' &&
-            !ISO_DATE.test(value) &&
-            value.toLowerCase().includes(query)
-        )
-    );
-  }, [rows, search, status]);
+  const table = useDataTable({
+    data: rows,
+    columns,
+    initialFilters: initialStatus
+      ? [{ id: 'status', value: initialStatus }]
+      : [],
+  });
+  const status = table.state.columnFilters.find(({ id }) => id === 'status');
 
   return (
-    <div className="space-y-4 p-4">
-      <div>
-        <h1 className="text-h4">{title}</h1>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {metrics.map((metric) => (
-          <MetricCard key={metric.title} {...metric} />
-        ))}
-      </div>
-
-      <Card className="rounded-md overflow-hidden">
-        <div className="flex flex-col sm:flex-row gap-4 p-4 md:p-6">
-          <Input
-            type="search"
-            aria-label={`Search ${title.toLowerCase()}`}
-            placeholder="Search..."
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              showFirstPage();
-            }}
+    <div className="reveal space-y-4">
+      <PageHeader title={title} description={description} />
+      <MetricGrid metrics={metrics} />
+      <Card>
+        <div className="flex flex-col gap-3 px-6 sm:flex-row">
+          <SearchInput
+            label={`Search ${title.toLowerCase()}`}
+            value={table.state.globalFilter ?? ''}
+            onValueChange={table.setGlobalFilter}
             className="sm:max-w-xs"
           />
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setStatus(value);
-              showFirstPage();
-            }}
-          >
-            <SelectTrigger
-              aria-label="Filter by status"
-              className="sm:w-[180px]"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All statuses</SelectItem>
-              {statuses.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {visibleRows.length > 0 ? (
-          <DataTable
-            title="Results"
-            data={visibleRows}
-            columns={columns}
-            showCheckbox={false}
-            sorting={NO_SORTING}
-            setSorting={() => {}}
-            globalFilter=""
-            setGlobalFilter={() => {}}
-            pagination={pagination}
-            setPagination={setPagination}
-            rowSelection={NO_SELECTION}
-            setRowSelection={() => {}}
+          <StatusFilter
+            statuses={statuses}
+            value={status?.value as string | undefined}
+            onValueChange={(value) =>
+              table.getColumn('status')?.setFilterValue(value)
+            }
           />
-        ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">
-            Nothing matches this search and status.
-          </p>
-        )}
+        </div>
+        <DataTable table={table} label={title} />
       </Card>
     </div>
   );

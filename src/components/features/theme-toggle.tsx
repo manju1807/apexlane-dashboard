@@ -1,24 +1,25 @@
-// src/components/theme-toggle.tsx
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import * as React from 'react';
+import { AnimatedThemeToggler } from '@/components/magicui/animated-theme-toggler';
+import { buttonVariants } from '@/components/ui/button';
+import { useIsClient } from '@/hooks/use-is-client';
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const isClient = useIsClient();
+  // The saved theme is only known in the browser.
+  const isDark = isClient && resolvedTheme === 'dark';
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-      className="rounded-full"
-    >
-      <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-      <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      <span className="sr-only">Toggle theme</span>
-    </Button>
+    <AnimatedThemeToggler
+      theme={isDark ? 'dark' : 'light'}
+      onThemeChange={setTheme}
+      className={buttonVariants({
+        variant: 'ghost',
+        size: 'icon',
+        className: 'rounded-full [&_svg]:size-5',
+      })}
+    />
   );
 }

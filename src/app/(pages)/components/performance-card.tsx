@@ -1,76 +1,70 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useDashboard } from '@/hooks/useDashboard';
-import { Clock, User2 } from 'lucide-react';
-import React from 'react';
+import { Navigation, UserRound } from 'lucide-react';
+import { IconTile } from '@/components/common/icon-tile';
+import { NumberTicker } from '@/components/magicui/number-ticker';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { DashboardStats } from '@/services';
 
-const PerformanceCard = () => {
-  const stats = useDashboard();
+interface PerformanceCardProps {
+  trips: DashboardStats['trips'];
+  availableDrivers: number;
+}
+
+export default function PerformanceCard({
+  trips,
+  availableDrivers,
+}: PerformanceCardProps) {
+  const total = trips.inProgress + availableDrivers;
+  const tripShare = total > 0 ? (trips.inProgress / total) * 100 : 0;
 
   return (
-    <Card className="bg-card text-muted-foreground rounded-md shadow-xl">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-normal text-muted-foreground">
-          Performance Overview
+    <Card>
+      <CardHeader>
+        <CardDescription>Performance Overview</CardDescription>
+        <CardTitle className="text-xl">
+          {trips.delayed} delayed {trips.delayed === 1 ? 'trip' : 'trips'}
         </CardTitle>
-        <div className="text-xl font-semibold text-muted-foreground">
-          {stats.trips.delayed} - delayed
-        </div>
       </CardHeader>
-      <CardContent className="h-full">
-        <div className="flex justify-between items-center my-6">
-          {/* Trip Section */}
-          <div className="flex flex-col items-start space-y-2">
-            <div className="flex flex-row items-center gap-2">
-              <div className="p-1 bg-cyan-600/10 rounded-md">
-                <Clock className="h-4 w-4 text-cyan-400" />
-              </div>
-              <span className="text-base font-medium">Trip</span>
+      <CardContent className="flex flex-1 flex-col justify-between gap-6">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 font-medium">
+              <IconTile icon={Navigation} tone="info" size="sm" />
+              Trips
             </div>
-            <div className="mt-1 flex flex-col items-start">
-              <span className="text-2xl font-semibold">
-                {stats.trips.inProgress}
-              </span>
-              <span className="text-xs text-gray-400 ml-1">in progress</span>
-            </div>
+            <p className="text-2xl font-semibold">
+              <NumberTicker value={trips.inProgress} />
+            </p>
+            <p className="text-xs text-muted-foreground">in progress</p>
           </div>
-
-          {/* VS Divider */}
-          <div className="relative text-muted-foreground">
-            <div className="absolute h-16 w-px bg-muted-foreground -top-4 left-1/2 transform -translate-x-1/2" />
-            <span className="relative text-sm font-medium bg-card py-1">
-              vs
-            </span>
+          <div className="flex flex-col items-center gap-1 text-sm text-muted-foreground">
+            <span className="h-6 w-px bg-border" />
+            vs
+            <span className="h-6 w-px bg-border" />
           </div>
-
-          {/* Drivers Section */}
-          <div className="flex flex-col items-end space-y-2">
-            <div className="flex flex-row-reverse items-center gap-2">
-              <div className="p-1 bg-purple-500/10 rounded-md">
-                <User2 className="h-4 w-4 text-purple-400" />
-              </div>
-              <span className="text-base font-medium">Drivers</span>
+          <div className="space-y-2 text-right">
+            <div className="flex flex-row-reverse items-center gap-2 font-medium">
+              <IconTile icon={UserRound} size="sm" />
+              Drivers
             </div>
-            <div className="mt-1 flex flex-col items-end">
-              <span className="text-2xl font-semibold">
-                {stats.drivers.available}
-              </span>
-              <span className="text-xs text-gray-400 ml-1">available</span>
-            </div>
+            <p className="text-2xl font-semibold">
+              <NumberTicker value={availableDrivers} />
+            </p>
+            <p className="text-xs text-muted-foreground">available</p>
           </div>
         </div>
-
-        {/* Progress Bar */}
-        <div className="mt-4 h-2 rounded-full bg-[hsl(var(--gradient-purple-start))] overflow-hidden">
-          <div
-            className="h-full bg-cyan-400"
-            style={{
-              width: `${(stats.trips.inProgress / (stats.trips.inProgress + stats.drivers.available)) * 100}%`,
-            }}
-          />
-        </div>
+        <Progress
+          value={tripShare}
+          aria-label="Trips in progress compared with available drivers"
+          className="bg-brand [&>[data-slot=progress-indicator]]:rounded-none [&>[data-slot=progress-indicator]]:bg-info-400"
+        />
       </CardContent>
     </Card>
   );
-};
-
-export default PerformanceCard;
+}

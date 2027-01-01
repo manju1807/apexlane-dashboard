@@ -1,212 +1,85 @@
-'use client';
+import { CircleCheck, Navigation, Truck } from 'lucide-react';
+import { IconTile } from '@/components/common/icon-tile';
+import { NumberTicker } from '@/components/magicui/number-ticker';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { DashboardStats } from '@/services';
+import { WeekBars } from './lazy-charts';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useDashboard } from '@/hooks/useDashboard';
-import { cn } from '@/lib/utils';
-import type { ApexOptions } from 'apexcharts';
-import { Truck } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import React from 'react';
+interface FleetStatsCardProps {
+  vehicles: DashboardStats['vehicles'];
+}
 
-const ReactApexcharts = dynamic(() => import('react-apexcharts'), {
-  ssr: false,
-});
-
-const getChartOptions = (isDarkMode: boolean): ApexOptions => ({
-  chart: {
-    type: 'bar',
-    toolbar: { show: false },
-    parentHeightOffset: 0,
-    background: 'transparent',
-    stacked: false,
-    sparkline: { enabled: false },
-    offsetX: 0,
-    offsetY: 0,
-    animations: {
-      enabled: true,
-      speed: 800,
-      animateGradually: {
-        enabled: true,
-        delay: 150,
-      },
-      dynamicAnimation: {
-        enabled: true,
-        speed: 350,
-      },
-    },
-  },
-  plotOptions: {
-    bar: {
-      columnWidth: '45%',
-      borderRadius: 4,
-      distributed: true,
-      barHeight: '100%',
-    },
-  },
-  grid: {
-    show: false,
-    padding: { left: 0, right: 0, top: -60, bottom: -10 },
-  },
-  legend: { show: false },
-  tooltip: { enabled: false },
-  dataLabels: { enabled: false },
-  theme: {
-    mode: isDarkMode ? 'dark' : 'light',
-  },
-  colors: isDarkMode
-    ? [
-        '#393b64',
-        '#393b64',
-        '#393b64',
-        '#393b64',
-        '#7367f0',
-        '#393b64',
-        '#393b64',
-      ]
-    : [
-        '#e8e6fd',
-        '#e8e6fd',
-        '#e8e6fd',
-        '#e8e6fd',
-        '#7367f0',
-        '#e8e6fd',
-        '#e8e6fd',
-      ],
-  xaxis: {
-    categories: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-    labels: {
-      style: {
-        colors: isDarkMode ? '#cbd5e1' : '#718096',
-        fontSize: '14px',
-      },
-    },
-    axisTicks: { show: false },
-    axisBorder: { show: false },
-  },
-  yaxis: { show: false },
-});
-
-const FleetStatsCard = () => {
-  const metrics = useDashboard();
-  const [isDarkMode, setIsDarkMode] = React.useState(false);
-  const [chartSeries, setChartSeries] = React.useState<{ data: number[] }[]>(
-    []
-  );
-  const [options, setOptions] = React.useState(getChartOptions(isDarkMode));
-
-  React.useEffect(() => {
-    setIsDarkMode(document.documentElement.classList.contains('dark'));
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.attributeName === 'class') {
-          setIsDarkMode(document.documentElement.classList.contains('dark'));
-        }
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  React.useEffect(() => {
-    setOptions(getChartOptions(isDarkMode));
-  }, [isDarkMode]);
-
-  // Trigger animation by updating chart data after mount
-  React.useEffect(() => {
-    const timeout = setTimeout(() => {
-      setChartSeries([{ data: [30, 45, 35, 25, 50, 30, 35] }]);
-    }, 300); // Delay to allow for mount animation
-
-    return () => clearTimeout(timeout);
-  }, []);
-
+export default function FleetStatsCard({ vehicles }: FleetStatsCardProps) {
   const stats = [
     {
       title: 'Total',
-      value: metrics.vehicles.total,
-      icon: <Truck className="text-indigo-400" size={18} />,
-      color: 'bg-indigo-500/10',
-      progressColor: 'bg-indigo-500',
+      value: vehicles.total,
+      icon: Truck,
+      tone: 'primary',
+      bar: '',
     },
     {
       title: 'Available',
-      value: metrics.vehicles.available,
-      icon: <Truck className="text-cyan-400" size={18} />,
-      color: 'bg-cyan-500/10',
-      progressColor: 'bg-cyan-500',
+      value: vehicles.available,
+      icon: CircleCheck,
+      tone: 'success',
+      bar: '[&>[data-slot=progress-indicator]]:bg-success-500',
     },
     {
       title: 'On Trip',
-      value: metrics.vehicles.onTrip,
-      icon: <Truck className="text-red-400" size={18} />,
-      color: 'bg-red-400/10',
-      progressColor: 'bg-red-400',
+      value: vehicles.onTrip,
+      icon: Navigation,
+      tone: 'info',
+      bar: '[&>[data-slot=progress-indicator]]:bg-info-500',
     },
-  ];
+  ] as const;
 
   return (
-    <Card className="bg-card text-muted-foreground shadow-xl rounded-md">
-      <CardHeader className="p-4 pb-0">
-        <CardTitle className="text-base font-medium">
-          Fleets Data
-          <p className="text-xs font-normal text-muted-foreground mt-1">
-            Vehicle data and efficiency
-          </p>
-        </CardTitle>
+    <Card>
+      <CardHeader className="gap-1">
+        <CardTitle>Fleets Data</CardTitle>
+        <CardDescription>Vehicle data and efficiency</CardDescription>
       </CardHeader>
-      <CardContent className="p-4 pt-0">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2">
-              <span className="text-4xl font-semibold">
-                {metrics.vehicles.maintenance}
-              </span>
-            </div>
-            <p className="text-muted-foreground text-xs mt-1">
+      <CardContent className="flex flex-1 flex-col justify-between gap-6">
+        <div className="grid flex-1 grid-cols-1 items-center gap-4 sm:grid-cols-5">
+          <div className="sm:col-span-2">
+            <p className="text-4xl font-semibold">
+              <NumberTicker value={vehicles.maintenance} />
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
               Services done in the last 7 days
             </p>
           </div>
-          <div className="md:col-span-3 h-[200px] -mx-4">
-            <ReactApexcharts
-              options={options}
-              series={chartSeries}
-              type="bar"
-              height="100%"
-              width="100%"
-            />
+          <div className="h-48 sm:col-span-3" aria-hidden="true">
+            <WeekBars />
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-4 mt-4 p-4 border border-gray-200 dark:border-gray-600 rounded-md">
-          {stats.map((stat) => (
-            <div key={stat.title}>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                <div className={cn('p-1.5 rounded', stat.color)}>
-                  {stat.icon}
-                </div>
-                <span className="text-muted-foreground">{stat.title}</span>
+        <div className="grid grid-cols-1 gap-4 rounded-md border p-4 sm:grid-cols-3">
+          {stats.map(({ title, value, icon, tone, bar }) => (
+            <div key={title} className="space-y-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <IconTile icon={icon} tone={tone} size="sm" />
+                {title}
               </div>
-              <div className="mt-2">
-                <span className="text-2xl font-semibold text-muted-foreground">
-                  {stat.value}
-                </span>
-                <div className="h-1.5 bg-foreground/10 rounded-full mt-2">
-                  <div
-                    className={cn('h-full rounded-full', stat.progressColor)}
-                    style={{ width: `${(stat.value / 10) * 100}%` }}
-                  />
-                </div>
-              </div>
+              <p className="text-2xl font-semibold">
+                <NumberTicker value={value} />
+              </p>
+              <Progress
+                value={(value / vehicles.total) * 100}
+                aria-label={`${title}: ${value} of ${vehicles.total} vehicles`}
+                className={bar}
+              />
             </div>
           ))}
         </div>
       </CardContent>
     </Card>
   );
-};
-
-export default FleetStatsCard;
+}

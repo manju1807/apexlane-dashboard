@@ -1,21 +1,40 @@
+import { Home, MapPinOff } from 'lucide-react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background text-gray-800">
-      <div className="max-w-md text-center bg-card shadow-md rounded-lg p-6">
-        <h2 className="text-2xl font-semibold text-violet-400 mb-4">
-          404 - Not Found
-        </h2>
-        <p className="text-foreground mb-6">
-          The page you are looking for doesn't exist or has been moved.
-        </p>
-        <Link href="/">
-          <p className="inline-block px-6 py-3 text-gray-50 bg-gradient-to-r from-[hsl(var(--gradient-purple-start))] to-[hsl(var(--gradient-purple-end))] rounded-md shadow-sidebar-menu-shadow transition">
-            Return to Dashboard
-          </p>
-        </Link>
-      </div>
-    </div>
+    <main className="reveal grid min-h-svh place-items-center p-4">
+      <Card className="w-full max-w-md">
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MapPinOff />
+            </EmptyMedia>
+            <EmptyTitle>404 - Not found</EmptyTitle>
+            <EmptyDescription>
+              The page you are looking for does not exist or has been moved.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="brand" asChild>
+              <Link href="/">
+                <Home />
+                Return to dashboard
+              </Link>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </Card>
+    </main>
   );
 }

@@ -1,26 +1,5 @@
 // services/driver.ts
 
-import {
-  type ActivityEvent,
-  ActivityType,
-  type BulkOperation,
-  type DateTime,
-  type DeviceStatus,
-  type DocumentStatus,
-  type Driver,
-  type DriverFilters,
-  type DriverPerformanceMetrics,
-  type DriverStatus,
-  type EnhancedDriver,
-  type GpsData,
-  type IdleReport,
-  type SortOption,
-  type SpeedReport,
-  type Trip,
-  type Vehicle,
-  type VehicleMaintenance,
-} from '@/types';
-
 import { Drivers } from '@/constants/drivers';
 import { GpsDataMock } from '@/constants/gps-data';
 import { IdleReportsMock } from '@/constants/idle-reports';
@@ -28,6 +7,25 @@ import { VehicleMaintenanceMock } from '@/constants/maintenance-reports';
 import { SpeedReportsMock } from '@/constants/speed-reports';
 import { TripsMock } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
+import type {
+  ActivityEvent,
+  BulkOperation,
+  DateTime,
+  DeviceStatus,
+  DocumentStatus,
+  Driver,
+  DriverFilters,
+  DriverPerformanceMetrics,
+  DriverStatus,
+  EnhancedDriver,
+  GpsData,
+  IdleReport,
+  SortOption,
+  SpeedReport,
+  Trip,
+  Vehicle,
+  VehicleMaintenance,
+} from '@/types';
 
 // Core Driver Operations
 export const getAllDrivers = (): EnhancedDriver[] => {
@@ -554,7 +552,7 @@ const getLastBreakTime = (trips: Trip[]): DateTime | undefined => {
 
 const calculateSuddenEvents = (
   trips: Trip[],
-  type: 'braking' | 'acceleration'
+  _type: 'braking' | 'acceleration'
 ): number => {
   // Mock implementation - in real app would analyze speed data
   // Fixed per driver, so scores do not change on reload
@@ -602,12 +600,12 @@ const calculateAverageIdleTime = (idleReports: IdleReport[]): number => {
   );
 };
 
-const calculateFuelEfficiency = (trips: Trip[]): number => {
+const calculateFuelEfficiency = (_trips: Trip[]): number => {
   // Mock implementation - would need actual fuel consumption data
   return 8.5; // Mock km/l value
 };
 
-const calculateRouteAdherence = (trips: Trip[]): number => {
+const calculateRouteAdherence = (_trips: Trip[]): number => {
   // Mock implementation - would need actual route tracking data
   return 92; // Mock percentage
 };

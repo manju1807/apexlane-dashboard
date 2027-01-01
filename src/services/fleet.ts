@@ -5,10 +5,10 @@ import { Vehicles } from '@/constants/vehicles';
 import type { Trip } from '@/types';
 import {
   type DocumentsStatus,
-  type TripStatus,
   getDocumentsStatus,
   getTripStatus,
   isTripDelayed,
+  type TripStatus,
 } from '@/utils/fleetStatus';
 
 export interface VehicleRow {

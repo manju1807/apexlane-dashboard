@@ -1,51 +1,52 @@
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import graphicsImg from '@/custom/assets/graphic-illustration-1.png';
-import { useDashboard } from '@/hooks/useDashboard';
 import Image from 'next/image';
-import React from 'react';
+import { NumberTicker } from '@/components/magicui/number-ticker';
+import { ShineBorder } from '@/components/magicui/shine-border';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import graphicsImg from '@/custom/assets/graphic-illustration-1.png';
+import type { DashboardStats } from '@/services';
 
-export default function DriverAnalysisCard() {
-  const stats = useDashboard();
+interface DriverAnalysisCardProps {
+  drivers: DashboardStats['drivers'];
+}
+
+export default function DriverAnalysisCard({
+  drivers,
+}: DriverAnalysisCardProps) {
+  const counts = [
+    { count: drivers.available, label: 'Available' },
+    { count: drivers.offline, label: 'Offline' },
+    { count: drivers.onTrip, label: 'On Trip' },
+    { count: drivers.total, label: 'Total' },
+  ];
 
   return (
-    <Card className="col-span-1 md:col-span-2 relative bg-[hsl(var(--gradient-purple-start))] shadow-xl text-destructive-foreground rounded-md overflow-hidden border-border">
-      <CardHeader className="pb-2">
-        <h5 className="text-xl font-semibold mb-1">Voyager Pro Analysis</h5>
-        <p className="text-sm opacity-75">Driver Analysis</p>
+    <Card className="relative border-transparent bg-brand text-brand-foreground @2xl:col-span-2">
+      <ShineBorder
+        borderWidth={2}
+        shineColor={['var(--color-primary-200)', 'var(--color-info-300)']}
+      />
+      <CardHeader className="gap-1">
+        <CardTitle className="text-xl">Voyager Pro Analysis</CardTitle>
+        <p className="text-sm">Driver Analysis</p>
       </CardHeader>
-      <CardContent className="grid grid-cols-2 sm:grid-cols-3 gap-4 items-center pt-2 md:pt-0">
-        {/* Details */}
-        <div className="col-span-1 sm:col-span-2">
-          <h6 className="text-lg font-semibold mb-4">Driver</h6>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[
-              { count: stats.drivers.available, label: 'Available' },
-              { count: stats.drivers.offline, label: 'Offline' },
-              { count: stats.drivers.onTrip, label: 'On Trip' },
-              { count: stats.drivers.total, label: 'Total' },
-            ].map(({ count, label }) => (
-              <div key={label} className="flex items-center space-x-3">
-                <div className="flex items-center justify-center bg-primary/10 rounded-md font-medium h-8 w-12">
-                  {count}
-                </div>
-                <p className="text-sm font-medium truncate">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        {/* Image */}
-        <div className="sm:col-span-1 flex justify-center">
-          <Image
-            src={graphicsImg.src}
-            alt="Graphic Illustration"
-            height={40}
-            width={40}
-            className="h-40 w-auto object-contain drop-shadow-2xl"
-            priority
-            quality={100}
-            unoptimized
-          />
-        </div>
+      <CardContent className="flex flex-1 items-center justify-between gap-4">
+        <dl className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          {counts.map(({ count, label }) => (
+            <div key={label} className="flex items-center gap-3">
+              <dt className="order-last text-sm font-medium">{label}</dt>
+              <dd className="flex h-8 w-12 shrink-0 items-center justify-center rounded-md bg-black/15 font-medium">
+                <NumberTicker value={count} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Image
+          src={graphicsImg}
+          alt=""
+          preload
+          sizes="160px"
+          className="h-32 w-auto shrink-0 object-contain sm:h-40"
+        />
       </CardContent>
     </Card>
   );

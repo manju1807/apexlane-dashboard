@@ -239,29 +239,6 @@ export interface ActivityEvent {
   };
 }
 
-// UI Components and Error Handling
-import type { ReactNode } from 'react';
-
-export interface ErrorBoundaryState {
-  hasError: boolean;
-  error: Error | null;
-}
-
-export interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
-
-export interface MainLayoutProps {
-  children: ReactNode;
-  initialPinned?: boolean;
-}
-
-export interface SidebarProps {
-  isPinned: boolean;
-  onPinChange: () => void;
-}
-
 // Filter and Sort Options
 export interface DriverFilters {
   status?: DriverStatus[];

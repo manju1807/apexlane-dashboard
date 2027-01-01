@@ -1,170 +1,111 @@
-// Types
-
-import { Badge } from '@/components/ui/badge';
+import { IdCard, type LucideIcon, MapPin, Truck } from 'lucide-react';
+import { StatusBadge } from '@/components/common/status-badge';
+import { Card } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import type { EnhancedDriver } from '@/types';
+import { DATE_TIME, formatDate } from '@/utils/formatDate';
 import { getInitials } from '@/utils/getInitials';
-import { getStatusColor } from '@/utils/getStatusColor';
-import { Activity, Car, LineChart, MapPin, Shield } from 'lucide-react';
-import {
-  CartesianGrid,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { DRIVER_STATUS_LABELS } from './columns-def';
 
-interface DriverDetailsPanelProps {
-  selectedDriver?: EnhancedDriver | null;
+const RECENT_ACTIVITY_LIMIT = 4;
+
+interface DetailRowProps {
+  icon: LucideIcon;
+  label: string;
+  value?: string;
 }
 
-// DriverDetailsPanel Component
-const DriverDetailsPanel: React.FC<DriverDetailsPanelProps> = ({
-  selectedDriver,
-}) => {
-  if (!selectedDriver) {
-    return (
-      <div className="flex items-center justify-center h-full text-muted-foreground">
-        Select a driver to view details
-      </div>
-    );
-  }
-
+function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
   return (
-    <div className="h-full p-4 space-y-6 overflow-y-auto">
-      {/* Driver Header */}
-      <div className="flex flex-col items-center">
-        {/* Profile Picture and Initials */}
-        <div className="h-24 w-24 rounded-full bg-primary-100 flex items-center justify-center">
-          <span className="text-3xl font-semibold text-primary-500">
-            {getInitials(selectedDriver.fullname)}
-          </span>
-        </div>
-        {/* Driver Details */}
-        <div className="flex flex-col items-center space-y-2 py-3 w-full">
-          <h3 className="text-lg font-semibold">{selectedDriver.fullname}</h3>
-          <Badge className={getStatusColor(selectedDriver.status)}>
-            {selectedDriver.status}
-          </Badge>
-        </div>
-      </div>
-
-      <Separator orientation="horizontal" />
-
-      {/* Quick Stats */}
-      <div className="text-nowrap">
-        <h4 className="text-sm font-semibold mb-4">Performance Overview</h4>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver?.metrics?.safetyMetrics?.safetyRating}%
-            </div>
-            <div className="text-xs text-muted-foreground">Safety Score</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver.metrics.tripMetrics.onTimeRate === null
-                ? 'N/A'
-                : `${selectedDriver.metrics.tripMetrics.onTimeRate}%`}
-            </div>
-            <div className="text-xs text-muted-foreground">On-Time Rate</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver.metrics.timeManagement.breakTimeCompliance}%
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Break Compliance
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Vehicle & Trip Info */}
-      <div>
-        <h4 className="text-sm font-semibold mb-4">Current Status</h4>
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Car className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Current Vehicle</span>
-            </div>
-            <span className="text-sm font-medium">
-              {selectedDriver.currentVehicle?.vehicle_number || 'Unassigned'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Region</span>
-            </div>
-            <span className="text-sm font-medium">{selectedDriver.state}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">License</span>
-            </div>
-            <span className="text-sm font-medium">
-              {selectedDriver.license_number}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Current Trip */}
-      {/* {selectedDriver.currentTrip && (
-        <>
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-sm font-semibold">
-                Active Trip {selectedDriver.currentTrip.id}
-              </h4>
-              <div className="px-2 py-1 text-xs bg-primary-100 text-primary-700 rounded">
-                In Progress
-              </div>
-            </div>
-            <div className="h-[120px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={[]}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="speed" stroke="#7367F0" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </>
-      )} 
-      */}
-      {/* Recent Activity */}
-      <div>
-        <h4 className="text-sm font-semibold mb-4">Recent Activity</h4>
-        <div className="space-y-4">
-          {selectedDriver.recentActivity.length <= 0 ? (
-            <p className="text-center text-muted-foreground text-sm tracking-tight leading-3">
-              No recent activity found!
-            </p>
-          ) : (
-            selectedDriver.recentActivity.slice(0, 4).map((activity) => (
-              <div key={activity.id} className="flex items-start gap-3">
-                <Activity className="h-4 w-4 text-primary-500 mt-1" />
-                <div>
-                  <p className="text-sm">{activity.description}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(activity.timestamp).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+    <div className="flex items-center gap-2 text-sm">
+      <Icon className="size-4 shrink-0 text-muted-foreground" />
+      <dt>{label}</dt>
+      <dd className="ml-auto text-right font-medium">{value || '—'}</dd>
     </div>
   );
-};
+}
 
-export default DriverDetailsPanel;
+export function DriverPanel({ driver }: { driver: EnhancedDriver }) {
+  const { metrics } = driver;
+  const { onTimeRate } = metrics.tripMetrics;
+  const scores = [
+    { label: 'Safety', value: `${metrics.safetyMetrics.safetyRating}%` },
+    { label: 'On time', value: onTimeRate === null ? 'N/A' : `${onTimeRate}%` },
+    {
+      label: 'Breaks',
+      value: `${metrics.timeManagement.breakTimeCompliance}%`,
+    },
+  ];
+
+  return (
+    <Card className="px-6">
+      {/* The key makes the details enter again for each driver. */}
+      <div key={driver.id} className="reveal space-y-6">
+        <div className="flex flex-col items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="flex size-20 items-center justify-center rounded-full bg-primary-100 text-2xl font-semibold text-primary-900 dark:bg-primary-500/20 dark:text-primary-300"
+          >
+            {getInitials(driver.fullname)}
+          </div>
+          <h2 className="text-lg font-semibold">{driver.fullname}</h2>
+          <StatusBadge status={DRIVER_STATUS_LABELS[driver.status]} />
+        </div>
+        <Separator />
+        <section className="space-y-4">
+          <h3 className="text-sm font-semibold">Performance Overview</h3>
+          <dl className="grid grid-cols-3 gap-2 text-center">
+            {scores.map(({ label, value }) => (
+              <div key={label} className="flex flex-col gap-1">
+                <dt className="order-last text-xs text-muted-foreground">
+                  {label}
+                </dt>
+                <dd className="text-xl font-semibold text-primary-600 dark:text-primary-300">
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section className="space-y-4">
+          <h3 className="text-sm font-semibold">Current Status</h3>
+          <dl className="space-y-4">
+            <DetailRow
+              icon={Truck}
+              label="Current Vehicle"
+              value={driver.currentVehicle?.vehicle_number ?? 'Unassigned'}
+            />
+            <DetailRow icon={MapPin} label="Region" value={driver.state} />
+            <DetailRow
+              icon={IdCard}
+              label="License"
+              value={driver.license_number}
+            />
+          </dl>
+        </section>
+        <section className="space-y-4">
+          <h3 className="text-sm font-semibold">Recent Activity</h3>
+          {driver.recentActivity.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No recent activity.</p>
+          ) : (
+            <ul className="space-y-4">
+              {driver.recentActivity
+                .slice(0, RECENT_ACTIVITY_LIMIT)
+                .map((activity) => (
+                  <li
+                    key={`${activity.type}-${activity.id}-${activity.timestamp}`}
+                    className="border-l-2 border-brand pl-3"
+                  >
+                    <p className="text-sm">{activity.description}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatDate(activity.timestamp, DATE_TIME)}
+                    </p>
+                  </li>
+                ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </Card>
+  );
+}
