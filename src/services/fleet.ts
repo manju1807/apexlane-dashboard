@@ -30,6 +30,7 @@ export interface TripRow {
   id: number;
   driver: string;
   vehicle: string;
+  vehicleType: string;
   route: string;
   from: string;
   to: string;
@@ -59,9 +60,9 @@ export interface RouteRow {
 const isActive = (trip: Trip) => getTripStatus(trip) === 'In Progress';
 const driverName = (trip?: Trip) =>
   Drivers.find((driver) => driver.id === trip?.driver)?.fullname || '—';
-const vehicleNumber = (trip?: Trip) =>
-  Vehicles.find((vehicle) => vehicle.id === trip?.vehicle)?.vehicle_number ||
-  '—';
+const findVehicle = (trip?: Trip) =>
+  Vehicles.find((vehicle) => vehicle.id === trip?.vehicle);
+const vehicleNumber = (trip?: Trip) => findVehicle(trip)?.vehicle_number || '—';
 
 export const getVehicleRows = (): VehicleRow[] =>
   Vehicles.map((vehicle) => {
@@ -98,6 +99,7 @@ export const getTripRows = (): TripRow[] =>
       id: trip.id,
       driver: driverName(trip),
       vehicle: vehicleNumber(trip),
+      vehicleType: findVehicle(trip)?.vehicle_type || '—',
       route: route?.route_name || '—',
       from: route?.start_location || '—',
       to: route?.end_location || '—',

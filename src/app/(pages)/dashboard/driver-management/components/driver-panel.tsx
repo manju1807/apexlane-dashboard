@@ -4,6 +4,7 @@ import {
   TriangleAlert,
   Wrench,
 } from 'lucide-react';
+import { ClientOnly } from '@/components/common/client-only';
 import { Plate } from '@/components/common/plate';
 import { StatusBadge } from '@/components/common/status-badge';
 import { TONE_CLASSES, type Tone } from '@/components/common/tone';
@@ -71,7 +72,9 @@ function RecentActivity({ driver }: DriverPanelProps) {
                 <span>
                   {description}
                   <span className="block text-xs text-muted-foreground">
-                    {formatDate(timestamp, 'd MMM yyyy, HH:mm')}
+                    <ClientOnly>
+                      {formatDate(timestamp, 'd MMM yyyy, HH:mm')}
+                    </ClientOnly>
                   </span>
                 </span>
               </li>

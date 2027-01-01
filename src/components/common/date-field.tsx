@@ -1,13 +1,20 @@
 import { format } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { type ComponentProps, useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Loaded when a picker opens, so the reports do not wait for it.
+const Calendar = dynamic(
+  () => import('@/components/ui/calendar').then((module) => module.Calendar),
+  { ssr: false, loading: () => <Skeleton className="m-3 h-64 w-56" /> }
+);
 
 interface DateFieldProps {
   label: string;

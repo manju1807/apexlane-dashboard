@@ -1,22 +1,20 @@
 'use client';
 
-import {
-  addHours,
-  differenceInHours,
-  eachHourOfInterval,
-  format,
-  startOfHour,
-} from 'date-fns';
+import { addHours, eachHourOfInterval, format, startOfHour } from 'date-fns';
 import { Avatar } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
+import { TONE_CLASSES } from '@/components/common/tone';
+import { getVehicleIcon } from '@/components/common/vehicle-icon';
 import { DetailTrigger } from '@/components/features/details/detail-parts';
 import { TripDetails } from '@/components/features/details/trip-details';
+import { cn } from '@/lib/utils';
 import { getRunningTrips, type TripRow } from '@/services/fleet';
 import { getMinutesLate } from '@/utils/fleetStatus';
 import { formatDate } from '@/utils/formatDate';
+import { DELAY_STRIPES, ROAD } from './road';
 
 const ROW_GRID =
-  'grid md:grid-cols-[17rem_minmax(0,1fr)] md:gap-3 xl:grid-cols-[9.5rem_minmax(0,1fr)]';
+  'grid gap-x-3 sm:grid-cols-[10.75rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[10.75rem_minmax(0,1fr)]';
 
 // Room before the first planned start and after the last departure.
 const getHours = (trips: TripRow[]): Date[] => {
@@ -32,49 +30,68 @@ const getHours = (trips: TripRow[]): Date[] => {
 
 interface TimelineRowProps {
   trip: TripRow;
-  hourCount: number;
   toPercent: (time: string | null | undefined) => number;
 }
 
-function TimelineRow({ trip, hourCount, toPercent }: TimelineRowProps) {
+function TimelineRow({ trip, toPercent }: TimelineRowProps) {
   const due = toPercent(trip.scheduledStart ?? trip.start);
   const left = toPercent(trip.start);
   const minutesLate = getMinutesLate(trip);
+  const { icon: VehicleIcon, tone } = getVehicleIcon(trip.vehicleType);
 
   return (
     <li>
       <DetailTrigger
         details={<TripDetails trip={trip} />}
-        className={`${ROW_GRID} size-full items-center rounded-md text-left hover:bg-brand/8 max-md:gap-1 max-md:py-2`}
+        className={`${ROW_GRID} size-full items-center gap-y-2 rounded-lg px-2 text-left hover:bg-brand/8 max-sm:py-2.5`}
       >
-        <span className="flex min-w-0 items-center justify-between gap-2 xl:block">
-          <span className="flex min-w-0 items-center gap-2.5 font-medium">
-            <Avatar name={trip.driver} className="xl:hidden" />
-            <span className="truncate xl:leading-4.5">{trip.driver}</span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Avatar name={trip.driver} className="size-9 xl:size-9" />
+          <span className="min-w-0">
+            <span className="block truncate text-[13px]/4.5 font-semibold">
+              {trip.driver}
+            </span>
+            <Plate number={trip.vehicle} className="text-[10px]/3.5" />
           </span>
-          <Plate number={trip.vehicle} className="text-[11px]/3.75" />
         </span>
-        <span
-          className="relative block h-5 md:h-full"
-          style={{
-            background: `repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px calc(100% / ${hourCount}))`,
-          }}
-        >
+        <span className="relative block h-7 rounded-full bg-muted">
           <span className="sr-only">
             Due {formatDate(trip.scheduledStart, 'HH:mm')}, left{' '}
             {formatDate(trip.start, 'HH:mm')}
             {minutesLate > 0 && `, ${minutesLate} minutes late`}
           </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute inset-y-0 pr-3 text-[11px]/7 font-medium text-muted-foreground tabular-nums',
+              trip.isDelayed && 'tone-warning text-(--tone-ink)'
+            )}
+            style={{ right: `${100 - due}%` }}
+          >
+            {formatDate(trip.start, 'HH:mm')}
+          </span>
           {trip.isDelayed && (
             <span
-              className="absolute top-1/2 -translate-y-1/2 border-t-3 border-dotted border-warning-500"
-              style={{ left: `${due}%`, width: `${left - due}%` }}
+              className={`absolute inset-y-0 ${DELAY_STRIPES}`}
+              // Reaches under the round end of the road.
+              style={{ left: `${due}%`, right: `calc(${100 - left}% - 14px)` }}
             />
           )}
           <span
-            className="absolute right-0 top-1/2 h-3 -translate-y-1/2 rounded-l-xs bg-info-500"
+            className="absolute inset-y-0 right-0 overflow-hidden rounded-full"
             style={{ left: `${left}%` }}
-          />
+          >
+            <span
+              className={`flex h-full animate-progress-in items-center gap-1.5 rounded-full pr-0.5 pl-3 ${ROAD}`}
+            >
+              <span className="flex-1 border-t-2 border-dashed border-white/60" />
+              <span
+                className={`grid size-6 shrink-0 place-items-center rounded-full bg-(--tone-soft) text-(--tone-ink) ${TONE_CLASSES[tone]}`}
+              >
+                <VehicleIcon className="size-3.5" />
+              </span>
+            </span>
+          </span>
           <span
             className="absolute top-1/2 size-3 -translate-1/2 rounded-full border-3 border-info-500 bg-card"
             style={{ left: `${due}%` }}
@@ -104,22 +121,17 @@ export function TimelineRows() {
 
   return (
     <>
-      <ul className="grid flex-1 md:auto-rows-[minmax(2.75rem,1fr)] xl:min-h-0 xl:auto-rows-[minmax(2.25rem,1fr)]">
+      <ul className="-mx-2 grid flex-1 sm:auto-rows-[minmax(3.25rem,1fr)] xl:min-h-0 xl:auto-rows-[minmax(2.5rem,1fr)]">
         {trips.map((trip) => (
-          <TimelineRow
-            key={trip.id}
-            trip={trip}
-            hourCount={differenceInHours(last, first)}
-            toPercent={toPercent}
-          />
+          <TimelineRow key={trip.id} trip={trip} toPercent={toPercent} />
         ))}
       </ul>
       <div aria-hidden="true" className={`${ROW_GRID} mt-1`}>
-        <div className="flex justify-between text-xs text-muted-foreground tabular-nums md:col-start-2">
+        <div className="flex justify-between text-xs text-muted-foreground tabular-nums sm:col-start-2">
           {hours.map((hour) => (
             <span
               key={hour.getTime()}
-              className="w-0 last:invisible max-md:even:invisible xl:max-[1599px]:even:invisible"
+              className="flex w-0 justify-center last:invisible max-md:even:invisible xl:max-[1599px]:even:invisible"
             >
               {format(hour, 'HH:mm')}
             </span>

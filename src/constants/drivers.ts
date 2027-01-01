@@ -25,7 +25,7 @@ export const Drivers: Driver[] = shiftMockDates<Driver>([
     state: 'Gujarat',
     zipcode: '380009',
     license_number: 'GJ0120190054321',
-    license_expiry: '2024-12-31T00:00:00Z', // License expiring soon
+    license_expiry: '2024-12-28T00:00:00Z', // License expiring soon
     created_at: '2023-02-01T09:15:00Z',
   },
   {

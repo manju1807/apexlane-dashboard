@@ -4,6 +4,7 @@ import type { RowData } from '@tanstack/react-table';
 import { endOfDay, startOfDay, subDays, subMonths, subWeeks } from 'date-fns';
 import { Search } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
+import { ClientOnly } from '@/components/common/client-only';
 import { DateField } from '@/components/common/date-field';
 import { Page } from '@/components/common/page';
 import { SearchInput } from '@/components/common/search-input';
@@ -133,28 +134,39 @@ export default function ReportPage<T extends RowData>({
     </div>
   );
 
+  // The rows depend on today, so the prerendered page only has the heading.
   return (
-    <Page title={title} description={description} actions={dateRange}>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[25rem_minmax(0,1fr)] xl:gap-3 xl:max-[1399px]:grid-cols-[23.25rem_minmax(0,1fr)] short:gap-2">
-        {renderSummary(rows)}
-      </div>
-      <Card className="gap-0 overflow-hidden p-0">
-        <div className="flex justify-between gap-3 p-4 xl:py-2 short:py-1">
-          <SearchInput
-            label="Search this report"
-            value={table.state.globalFilter ?? ''}
-            onValueChange={table.setGlobalFilter}
-            className="md:w-60"
-          />
-          <ExportButton
-            table={table}
-            toExportRow={toExportRow}
-            fileName={exportFileName}
-            sheetName={title}
-          />
+    <Page
+      title={title}
+      description={description}
+      actions={<ClientOnly>{dateRange}</ClientOnly>}
+    >
+      <ClientOnly>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[25rem_minmax(0,1fr)] xl:gap-3 xl:max-[1399px]:grid-cols-[23.25rem_minmax(0,1fr)] short:gap-2">
+          {renderSummary(rows)}
         </div>
-        <DataTable table={table} label={title} renderDetails={renderDetails} />
-      </Card>
+        <Card className="gap-0 overflow-hidden p-0">
+          <div className="flex justify-between gap-3 p-4 xl:py-2 short:py-1">
+            <SearchInput
+              label="Search this report"
+              value={table.state.globalFilter ?? ''}
+              onValueChange={table.setGlobalFilter}
+              className="md:w-60"
+            />
+            <ExportButton
+              table={table}
+              toExportRow={toExportRow}
+              fileName={exportFileName}
+              sheetName={title}
+            />
+          </div>
+          <DataTable
+            table={table}
+            label={title}
+            renderDetails={renderDetails}
+          />
+        </Card>
+      </ClientOnly>
     </Page>
   );
 }

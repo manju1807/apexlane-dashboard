@@ -1,4 +1,5 @@
 import { IdCard } from 'lucide-react';
+import { ClientOnly } from '@/components/common/client-only';
 import { ScoreRing } from '@/components/common/score-ring';
 import { TONE_CLASSES, type Tone } from '@/components/common/tone';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,7 @@ export function LicenceStrip({ driver }: DriverProps) {
           {number || '—'}
         </p>
         <p>
-          {text} {formatDate(expiry, 'd MMM yyyy')}
+          {text} <ClientOnly>{formatDate(expiry, 'd MMM yyyy')}</ClientOnly>
         </p>
       </div>
     </div>
