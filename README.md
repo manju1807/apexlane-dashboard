@@ -72,8 +72,8 @@ export const TripsMock: Trip[] = shiftMockDates<Trip>([
 You need Node.js 24. There are no environment variables to set.
 
 ```bash
-git clone https://github.com/manju1807/trip-management-app.git
-cd trip-management-app
+git clone https://github.com/manju1807/apexlane-dashboard.git
+cd apexlane-dashboard
 npm install
 npm run dev
 ```
