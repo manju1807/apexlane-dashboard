@@ -12,7 +12,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={siteConfig.fonts.inter.variable}
       suppressHydrationWarning
     >
-      <body className="antialiased">
+      {/* Extensions such as Grammarly add attributes to body before React loads. */}
+      <body className="antialiased" suppressHydrationWarning>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
