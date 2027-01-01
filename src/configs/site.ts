@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 // Site configuration
 export const siteConfig = {
   // Netlify sets URL to the main address of the site, so a new address needs no change here.
-  url: process.env.URL ?? 'https://voyagerpro.netlify.app',
+  url: process.env.URL ?? 'https://apex-lane.netlify.app',
   name: 'Apexlane',
   title: 'Apexlane: Advanced Fleet Management & Logistics Dashboard',
   description:

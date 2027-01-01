@@ -2,7 +2,7 @@
 
 Apexlane is a fleet management dashboard made with Next.js, TypeScript, Tailwind CSS and shadcn/ui. It has **no backend**. The repo shows how to design and develop a complex, realistic dashboard from mock data alone, so the interface can be finished before an API exists.
 
-**[Live demo](https://voyagerpro.netlify.app/)** · [How the mock data works](#how-the-mock-data-works) · [Run it](#run-it) · [Connect a real API](#connect-a-real-api)
+**[Live demo](https://apex-lane.netlify.app/)** · [How the mock data works](#how-the-mock-data-works) · [Run it](#run-it) · [Connect a real API](#connect-a-real-api)
 
 ![Apexlane dashboard in light theme](src/app/opengraph-image.png)
 
