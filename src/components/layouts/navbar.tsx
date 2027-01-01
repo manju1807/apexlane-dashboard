@@ -28,8 +28,8 @@ export function Navbar() {
   }, []);
 
   return (
-    <div className="sticky top-0 z-20 -mx-4 bg-background p-4">
-      <div className="flex items-center gap-2 rounded-md border bg-card p-3 shadow-card">
+    <div className="sticky top-0 z-20 -mx-4 bg-background p-4 xl:py-3 short:py-2">
+      <div className="flex items-center gap-2 rounded-md border bg-card p-3 shadow-card xl:h-12 xl:py-0 short:h-11">
         <SidebarTrigger className="size-9 text-muted-foreground" />
         <Separator orientation="vertical" className="h-6!" />
         <Button

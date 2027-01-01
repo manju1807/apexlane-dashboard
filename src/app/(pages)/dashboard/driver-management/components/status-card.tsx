@@ -7,8 +7,9 @@ import {
   Truck,
   UserRoundX,
 } from 'lucide-react';
-import { IconTile, type Tone } from '@/components/common/icon-tile';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { IconTile } from '@/components/common/icon-tile';
+import type { Tone } from '@/components/common/tone';
+import { Card } from '@/components/ui/card';
 import type { EnhancedDriver, OverviewMetrics } from '@/types';
 
 interface StatusCardsProps {
@@ -27,24 +28,24 @@ export function StatusCards({ overviewMetrics, drivers }: StatusCardsProps) {
 
   const groups: StatusGroup[] = [
     {
-      title: 'Device Status',
+      title: 'Phone',
       metrics: [
         {
           icon: BatteryLow,
           tone: 'warning',
-          label: 'Low Battery',
+          label: 'Low battery',
           value: criticalIssues.lowBattery,
         },
         {
           icon: Signal,
           tone: 'warning',
-          label: 'Poor Signal',
+          label: 'Poor signal',
           value: criticalIssues.poorSignal,
         },
       ],
     },
     {
-      title: 'License Status',
+      title: 'Licence',
       metrics: [
         {
           icon: ShieldAlert,
@@ -55,13 +56,13 @@ export function StatusCards({ overviewMetrics, drivers }: StatusCardsProps) {
         {
           icon: Clock,
           tone: 'warning',
-          label: 'Expiring Soon',
+          label: 'Expiring soon',
           value: licenseAlerts.expiringSoon,
         },
       ],
     },
     {
-      title: 'Vehicle Assignment',
+      title: 'Vehicle',
       metrics: [
         { icon: Truck, tone: 'primary', label: 'Assigned', value: assigned },
         {
@@ -75,27 +76,27 @@ export function StatusCards({ overviewMetrics, drivers }: StatusCardsProps) {
   ];
 
   return (
-    <div className="@container">
-      <div className="reveal grid grid-cols-1 gap-4 @2xl:grid-cols-3">
-        {groups.map(({ title, metrics }) => (
-          <Card key={title} className="py-4">
-            <CardHeader className="px-4">
-              <CardTitle className="text-sm">{title}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 px-4">
-              {metrics.map(({ icon, tone, label, value }) => (
-                <div key={label} className="flex items-center gap-3 text-sm">
-                  <IconTile icon={icon} tone={tone} size="sm" />
-                  <span>{label}</span>
-                  <span className="ml-auto font-medium tabular-nums">
-                    {value}
-                  </span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+    <div className="reveal grid gap-3 md:grid-cols-3 short:gap-2">
+      {groups.map(({ title, metrics }) => (
+        <Card
+          key={title}
+          className="gap-x-4 gap-y-2 px-4 py-3.5 xl:grid xl:grid-cols-2 xl:gap-y-1 xl:px-3.5 xl:py-2.5 short:py-1.5"
+        >
+          <h3 className="text-[13px] font-semibold xl:col-span-2">{title}</h3>
+          {metrics.map(({ icon, tone, label, value }) => (
+            <p key={label} className="flex items-center gap-3 text-[13px]">
+              <IconTile
+                icon={icon}
+                tone={tone}
+                size="sm"
+                className="md:hidden"
+              />
+              <span>{label}</span>
+              <span className="ml-auto font-medium tabular-nums">{value}</span>
+            </p>
+          ))}
+        </Card>
+      ))}
     </div>
   );
 }

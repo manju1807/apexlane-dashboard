@@ -2,10 +2,11 @@ import { Drivers } from '@/constants/drivers';
 import { FuelInfoMock } from '@/constants/fuel-reports';
 import { IdleReportsMock } from '@/constants/idle-reports';
 import { VehicleMaintenanceMock } from '@/constants/maintenance-reports';
+import { RoutesMock } from '@/constants/routes';
 import { SpeedReportsMock } from '@/constants/speed-reports';
 import { TripsMock } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
-import { getTripStatus } from '@/utils/fleetStatus';
+import { getTripStatus, isTripDelayed } from '@/utils/fleetStatus';
 
 // Utility function to check if date is within range
 const isDateInRange = (
@@ -37,10 +38,7 @@ export const ReportsService = {
         distanceTravelled: trip.distance_travelled || 0,
         totalIdleTime: trip.total_idle_time || 0,
         scheduledStartTime: trip.scheduled_start_time,
-        isDelayed:
-          trip.start_time && trip.scheduled_start_time
-            ? new Date(trip.start_time) > new Date(trip.scheduled_start_time)
-            : false,
+        isDelayed: isTripDelayed(trip),
       };
     });
 
@@ -65,6 +63,9 @@ export const ReportsService = {
         driverName: driver?.fullname || 'Unknown',
         vehicleNumber: vehicle?.vehicle_number || 'Unknown',
         speed: report.speed,
+        speedLimit:
+          RoutesMock.find((route) => route.id === trip?.route)?.speed_limit ??
+          0,
         timestamp: report.timestamp,
         location: `${report.latitude}, ${report.longitude}`,
         duration:
@@ -169,3 +170,7 @@ type RowOf<K extends keyof typeof ReportsService> = ReturnType<
 export type TripActivityRow = RowOf<'getTripActivityData'>;
 export type TripAlertRow = RowOf<'getTripAlertsData'>;
 export type ExpenseRow = RowOf<'getExpenseData'>;
+
+/** A speed alert can also come from a vehicle that stayed within the limit. */
+export const isOverLimit = (alert: TripAlertRow): boolean =>
+  alert.type === 'Speed Violation' && (alert.speed ?? 0) > alert.speedLimit;

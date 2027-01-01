@@ -9,6 +9,7 @@ import {
   filterFn_equalsString,
   filterFn_includesString,
   globalFilteringFeature,
+  metaHelper,
   type ReactTable,
   type RowData,
   rowPaginationFeature,
@@ -23,7 +24,11 @@ import {
 import { useMemo } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 
+/** Every table shows the same number of rows. */
+const PAGE_SIZE = 5;
+
 const features = tableFeatures({
+  columnMeta: metaHelper<{ isNumeric?: boolean }>(),
   columnFilteringFeature,
   columnVisibilityFeature,
   globalFilteringFeature,
@@ -54,7 +59,6 @@ interface UseDataTableOptions<T extends RowData> {
   /** Must keep the same identity between renders, or the table goes back to page 1. */
   data: T[];
   columns: DataTableColumn<T>[];
-  pageSize?: number;
   isSelectable?: boolean;
   initialFilters?: ColumnFiltersState;
 }
@@ -88,7 +92,6 @@ const createSelectColumn = <T extends RowData>(): DataTableColumn<T> => ({
 export function useDataTable<T extends RowData>({
   data,
   columns,
-  pageSize = 10,
   isSelectable = false,
   initialFilters = [],
 }: UseDataTableOptions<T>): DataTableInstance<T> {
@@ -103,7 +106,7 @@ export function useDataTable<T extends RowData>({
     columns: allColumns,
     globalFilterFn: 'includesString',
     initialState: {
-      pagination: { pageIndex: 0, pageSize },
+      pagination: { pageIndex: 0, pageSize: PAGE_SIZE },
       columnFilters: initialFilters,
     },
   });

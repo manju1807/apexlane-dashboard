@@ -6,6 +6,7 @@ import type { Trip } from '@/types';
 import {
   type DocumentsStatus,
   getDocumentsStatus,
+  getMinutesLate,
   getTripStatus,
   isTripDelayed,
   type TripStatus,
@@ -18,6 +19,7 @@ export interface VehicleRow {
   type: string;
   capacity: string;
   driver: string;
+  registrationExpiry?: string | null;
   insuranceExpiry?: string | null;
   pollutionExpiry?: string | null;
   documents: DocumentsStatus;
@@ -29,6 +31,8 @@ export interface TripRow {
   driver: string;
   vehicle: string;
   route: string;
+  from: string;
+  to: string;
   scheduledStart?: string | null;
   start?: string | null;
   end?: string | null;
@@ -48,6 +52,7 @@ export interface RouteRow {
   currentSpeed: number | null;
   speedLimit: number;
   isSpeeding: boolean;
+  isDelayed: boolean;
   status: 'Active' | 'Scheduled' | 'Idle';
 }
 
@@ -73,6 +78,7 @@ export const getVehicleRows = (): VehicleRow[] =>
       type,
       capacity: `${vehicle.vehicle_capacity?.toLocaleString('en-IN')} ${unit}`,
       driver: driverName(trip),
+      registrationExpiry: vehicle.rc_expiry,
       insuranceExpiry: vehicle.insurance_expiry,
       pollutionExpiry: vehicle.pollution_expiry,
       documents: getDocumentsStatus([
@@ -85,20 +91,25 @@ export const getVehicleRows = (): VehicleRow[] =>
   });
 
 export const getTripRows = (): TripRow[] =>
-  TripsMock.map((trip) => ({
-    id: trip.id,
-    driver: driverName(trip),
-    vehicle: vehicleNumber(trip),
-    route:
-      RoutesMock.find((route) => route.id === trip.route)?.route_name || '—',
-    scheduledStart: trip.scheduled_start_time,
-    start: trip.start_time,
-    end: trip.end_time,
-    distance: trip.distance_travelled || 0,
-    idleTime: trip.total_idle_time || 0,
-    isDelayed: isTripDelayed(trip),
-    status: getTripStatus(trip),
-  }));
+  TripsMock.map((trip) => {
+    const route = RoutesMock.find((item) => item.id === trip.route);
+
+    return {
+      id: trip.id,
+      driver: driverName(trip),
+      vehicle: vehicleNumber(trip),
+      route: route?.route_name || '—',
+      from: route?.start_location || '—',
+      to: route?.end_location || '—',
+      scheduledStart: trip.scheduled_start_time,
+      start: trip.start_time,
+      end: trip.end_time,
+      distance: trip.distance_travelled || 0,
+      idleTime: trip.total_idle_time || 0,
+      isDelayed: isTripDelayed(trip),
+      status: getTripStatus(trip),
+    };
+  });
 
 export const getRouteRows = (): RouteRow[] =>
   RoutesMock.map((route) => {
@@ -117,6 +128,13 @@ export const getRouteRows = (): RouteRow[] =>
       currentSpeed: activeTrip?.current_speed ?? null,
       speedLimit: route.speed_limit || 0,
       isSpeeding: activeTrip?.is_speeding || false,
+      isDelayed: activeTrip ? isTripDelayed(activeTrip) : false,
       status: activeTrip ? 'Active' : trip ? 'Scheduled' : 'Idle',
     };
   });
+
+/** Trips on the road, the most delayed first. */
+export const getRunningTrips = (): TripRow[] =>
+  getTripRows()
+    .filter(({ status }) => status === 'In Progress')
+    .sort((a, b) => getMinutesLate(b) - getMinutesLate(a));

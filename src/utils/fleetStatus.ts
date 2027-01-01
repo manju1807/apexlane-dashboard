@@ -1,6 +1,7 @@
 import type { Trip } from '@/types';
 
-const DELAY_LIMIT_MS = 15 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const DELAY_LIMIT_MS = 15 * MINUTE_MS;
 const EXPIRY_WARNING_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type TripStatus = 'Scheduled' | 'In Progress' | 'Completed';
@@ -27,6 +28,23 @@ export const isTripDelayed = (
     DELAY_LIMIT_MS
   );
 };
+
+interface Departure {
+  scheduledStart?: string | null;
+  start?: string | null;
+}
+
+/** How long after the plan a trip left. Zero when it was early or has not left. */
+export const getMinutesLate = ({ scheduledStart, start }: Departure): number =>
+  scheduledStart && start
+    ? Math.max(
+        0,
+        Math.round(
+          (new Date(start).getTime() - new Date(scheduledStart).getTime()) /
+            MINUTE_MS
+        )
+      )
+    : 0;
 
 // A missing date counts as expired, the same as driver licences.
 export const getDocumentsStatus = (

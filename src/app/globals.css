@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Laptop screens that are too low for the normal one-screen layout. */
+@custom-variant short (@media (width >= 80rem) and (height < 46.25rem));
 
 :root {
   --background: 260 20% 97%;
@@ -33,6 +35,21 @@
   --gradient-purple-end: 246 81% 77%;
   --card-shadow: 0 2px 6px rgb(47 43 61 / 0.14);
   --card-shadow-hover: 0 8px 24px rgb(47 43 61 / 0.16);
+  --app-sidebar-width: 16rem;
+  /* The space under the page title on a laptop screen. */
+  --screen: calc(100svh - 9rem);
+}
+
+@media (width >= 80rem) and (width < 87.5rem) {
+  :root {
+    --app-sidebar-width: 13rem;
+  }
+}
+
+@media (width >= 80rem) and (height < 46.25rem) {
+  :root {
+    --screen: calc(100svh - 7.625rem);
+  }
 }
 
 .dark {
@@ -199,6 +216,7 @@
   --shadow-card: var(--card-shadow);
   --shadow-card-hover: var(--card-shadow-hover);
   --animate-shine: shine var(--duration) infinite linear;
+  --animate-draw: draw 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-progress-in: progress-in 900ms cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-brand: 0 4px 12px rgb(115 103 240 / 0.2);
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -248,6 +266,122 @@
   }
 }
 
+/* One colour family for tiles, badges, avatars, meters and dials. */
+@utility tone-primary {
+  --tone: var(--color-primary-500);
+  --tone-soft: var(--color-primary-100);
+  --tone-ink: var(--color-primary-900);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-primary-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-primary-200);
+  }
+}
+
+@utility tone-info {
+  --tone: var(--color-info-500);
+  --tone-soft: var(--color-info-100);
+  --tone-ink: color-mix(in srgb, var(--color-info-900) 75%, black);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-info-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-info-200);
+  }
+}
+
+@utility tone-success {
+  --tone: var(--color-success-500);
+  --tone-soft: var(--color-success-100);
+  --tone-ink: color-mix(in srgb, var(--color-success-900) 70%, black);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-success-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-success-200);
+  }
+}
+
+@utility tone-warning {
+  --tone: var(--color-warning-500);
+  --tone-soft: var(--color-warning-100);
+  --tone-ink: color-mix(in srgb, var(--color-warning-900) 70%, black);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-warning-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-warning-200);
+  }
+}
+
+@utility tone-destructive {
+  --tone: var(--color-destructive-500);
+  --tone-soft: var(--color-destructive-100);
+  --tone-ink: color-mix(in srgb, var(--color-destructive-900) 85%, black);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-destructive-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-destructive-200);
+  }
+}
+
+@utility tone-muted {
+  --tone: var(--color-secondary-500);
+  --tone-soft: var(--color-secondary-100);
+  --tone-ink: var(--color-secondary-900);
+  @variant dark {
+    --tone-soft: color-mix(
+      in srgb,
+      var(--color-secondary-500) 25%,
+      var(--color-card)
+    );
+    --tone-ink: var(--color-secondary-200);
+  }
+}
+
+/* Lines draw themselves once. They need pathLength="1". */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Purple scroll bars for every table and scrolling list. */
+[data-slot="table-container"],
+[data-scroll="brand"] {
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--color-brand) 10%, var(--color-card));
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: var(--color-brand) padding-box;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    border-width: 1px;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-brand) transparent;
+  }
+}
+
 @layer base {
   /* Keeps focused controls clear of the sticky navbar. */
   html {
@@ -280,17 +414,6 @@
     animation-iteration-count: 1;
     transition-duration: 0.01ms;
   }
-}
-
-/* Street tiles only come in light colours, so dark mode inverts them. */
-.dark .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
-}
-
-.leaflet-container {
-  height: 100%;
-  width: 100%;
-  font: inherit;
 }
 
 /* Magic UI theme toggler: the new theme grows out of the button. */

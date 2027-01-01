@@ -1,16 +1,10 @@
 import { formatDate } from '@/utils/formatDate';
 
-/** Shows the time under the date, which keeps table columns narrow. */
+/** A moment on one line. The year is left out to keep table columns narrow. */
 export function DateTime({ value }: { value: string | null | undefined }) {
-  if (!value) {
-    return '—';
-  }
-  return (
-    <div>
-      <p>{formatDate(value)}</p>
-      <p className="text-xs text-muted-foreground">
-        {formatDate(value, 'hh:mm a')}
-      </p>
-    </div>
+  return value ? (
+    formatDate(value, 'd MMM, HH:mm')
+  ) : (
+    <span className="text-muted-foreground">—</span>
   );
 }

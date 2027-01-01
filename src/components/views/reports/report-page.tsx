@@ -3,9 +3,9 @@
 import type { RowData } from '@tanstack/react-table';
 import { endOfDay, startOfDay, subDays, subMonths, subWeeks } from 'date-fns';
 import { Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { DateField } from '@/components/common/date-field';
-import { PageHeader } from '@/components/common/page-header';
+import { Page } from '@/components/common/page';
 import { SearchInput } from '@/components/common/search-input';
 import { DataTable } from '@/components/data-table/data-table';
 import { ExportButton } from '@/components/data-table/export-button';
@@ -36,6 +36,8 @@ interface ReportPageProps<T extends RowData> {
   /** Must be a stable function: the rows are read again when it changes. */
   getRows: (start: Date, end: Date) => T[];
   columns: DataTableColumn<T>[];
+  /** Metrics and a chart for the rows of the chosen dates. */
+  renderSummary: (rows: T[]) => ReactNode;
   toExportRow: (row: T) => object;
   exportFileName: string;
 }
@@ -45,6 +47,7 @@ export default function ReportPage<T extends RowData>({
   description,
   getRows,
   columns,
+  renderSummary,
   toExportRow,
   exportFileName,
 }: ReportPageProps<T>) {
@@ -61,7 +64,6 @@ export default function ReportPage<T extends RowData>({
   const table = useDataTable({
     data: rows,
     columns,
-    pageSize: 5,
     isSelectable: true,
   });
 
@@ -77,66 +79,69 @@ export default function ReportPage<T extends RowData>({
     setQuickRange('');
   };
 
-  return (
-    <div className="reveal space-y-4">
-      <PageHeader title={title} description={description} />
-      <Card>
-        <div className="flex flex-wrap items-end justify-between gap-4 px-6">
-          <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
-            <DateField
-              label="Start date"
-              value={draft.start}
-              onValueChange={(start) => handleDraftChange({ start })}
-              disabled={{ after: draft.end }}
-            />
-            <DateField
-              label="End date"
-              value={draft.end}
-              onValueChange={(end) => handleDraftChange({ end })}
-              disabled={{ before: draft.start }}
-            />
-            <Button
-              variant="brand"
-              className="w-full sm:w-auto"
-              onClick={() => applyRange(draft)}
-            >
-              <Search />
-              Search
-            </Button>
-          </div>
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            spacing={2}
-            aria-label="Quick date range"
-            className="flex-wrap"
-            value={quickRange}
-            onValueChange={(name) => {
-              if (name) {
-                setQuickRange(name);
-                applyRange(QUICK_RANGES[name](new Date()));
-              }
-            }}
+  const dateRange = (
+    <div className="flex flex-wrap items-end gap-2 max-xl:rounded-md max-xl:border max-xl:bg-card max-xl:p-4 max-xl:shadow-card">
+      <DateField
+        label="Start date"
+        value={draft.start}
+        onValueChange={(start) => handleDraftChange({ start })}
+        disabled={{ after: draft.end }}
+      />
+      <DateField
+        label="End date"
+        value={draft.end}
+        onValueChange={(end) => handleDraftChange({ end })}
+        disabled={{ before: draft.start }}
+      />
+      <Button
+        variant="brand"
+        size="sm"
+        className="max-sm:w-full"
+        onClick={() => applyRange(draft)}
+      >
+        <Search />
+        Search
+      </Button>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        spacing={2}
+        aria-label="Quick date range"
+        className="flex-wrap"
+        value={quickRange}
+        onValueChange={(name) => {
+          if (name) {
+            setQuickRange(name);
+            applyRange(QUICK_RANGES[name](new Date()));
+          }
+        }}
+      >
+        {Object.keys(QUICK_RANGES).map((name) => (
+          <ToggleGroupItem
+            key={name}
+            value={name}
+            className="bg-card px-2.5 text-[13px] data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
           >
-            {Object.keys(QUICK_RANGES).map((name) => (
-              <ToggleGroupItem
-                key={name}
-                value={name}
-                className="data-[state=on]:border-brand data-[state=on]:bg-brand data-[state=on]:text-brand-foreground"
-              >
-                {name}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-      </Card>
-      <Card>
-        <div className="flex flex-col justify-between gap-3 px-6 sm:flex-row">
+            {name}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+
+  return (
+    <Page title={title} description={description} actions={dateRange}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[25rem_minmax(0,1fr)] xl:gap-3 xl:max-[1399px]:grid-cols-[23.25rem_minmax(0,1fr)] short:gap-2">
+        {renderSummary(rows)}
+      </div>
+      <Card className="gap-0 overflow-hidden p-0">
+        <div className="flex justify-between gap-3 p-4 xl:py-2 short:py-1">
           <SearchInput
             label="Search this report"
             value={table.state.globalFilter ?? ''}
             onValueChange={table.setGlobalFilter}
-            className="sm:max-w-xs"
+            className="md:w-60"
           />
           <ExportButton
             table={table}
@@ -147,6 +152,6 @@ export default function ReportPage<T extends RowData>({
         </div>
         <DataTable table={table} label={title} />
       </Card>
-    </div>
+    </Page>
   );
 }

@@ -26,8 +26,11 @@ export function DateField({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="w-full space-y-1 sm:w-auto">
-      <span id={`${id}-label`} className="block text-sm">
+    <div className="w-full max-sm:space-y-1 sm:flex sm:w-auto sm:items-center sm:gap-1.5">
+      <span
+        id={`${id}-label`}
+        className="block text-[13px] whitespace-nowrap text-muted-foreground"
+      >
         {label}
       </span>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -35,11 +38,12 @@ export function DateField({
           <Button
             id={id}
             variant="outline"
+            size="sm"
             aria-labelledby={`${id}-label ${id}`}
-            className="w-full justify-start font-normal sm:w-52"
+            className="w-full justify-start bg-card font-normal sm:w-auto"
           >
             <CalendarDays className="text-muted-foreground" />
-            {format(value, 'PPP')}
+            {format(value, 'd MMM yyyy')}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

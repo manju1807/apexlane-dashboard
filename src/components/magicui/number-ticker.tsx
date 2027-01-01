@@ -4,8 +4,12 @@ import { animate } from 'animejs';
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@/utils/prefersReducedMotion';
 
+const formatWhole = (value: number): string => String(Math.round(value));
+
 interface NumberTickerProps {
   value: number;
+  /** Must be a stable function: the number counts up again when it changes. */
+  format?: (value: number) => string;
   suffix?: string;
   className?: string;
 }
@@ -13,6 +17,7 @@ interface NumberTickerProps {
 /** Magic UI's NumberTicker, driven by anime.js instead of the Motion library. */
 export function NumberTicker({
   value,
+  format = formatWhole,
   suffix = '',
   className,
 }: NumberTickerProps) {
@@ -23,7 +28,7 @@ export function NumberTicker({
     const show = (next: number) => {
       shown.current = next;
       if (ref.current) {
-        ref.current.textContent = `${Math.round(next)}${suffix}`;
+        ref.current.textContent = `${format(next)}${suffix}`;
       }
     };
     if (prefersReducedMotion()) {
@@ -41,16 +46,17 @@ export function NumberTicker({
     return () => {
       animation.cancel();
     };
-  }, [value, suffix]);
+  }, [value, format, suffix]);
 
   return (
     <span className={className}>
       <span className="sr-only">
-        {value}
+        {format(value)}
         {suffix}
       </span>
       <span ref={ref} aria-hidden="true" className="tabular-nums">
-        0{suffix}
+        {format(0)}
+        {suffix}
       </span>
     </span>
   );

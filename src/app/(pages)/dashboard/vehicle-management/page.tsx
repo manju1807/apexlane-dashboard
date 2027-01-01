@@ -1,12 +1,79 @@
 'use client';
 
-import { CircleCheck, Navigation, TriangleAlert, Truck } from 'lucide-react';
+import { addMonths, format } from 'date-fns';
+import {
+  Bus,
+  Car,
+  CircleCheck,
+  type LucideIcon,
+  Navigation,
+  ShieldAlert,
+  Truck,
+} from 'lucide-react';
 import { useMemo } from 'react';
+import { IconTile } from '@/components/common/icon-tile';
+import { Person } from '@/components/common/person';
+import { Plate } from '@/components/common/plate';
 import { StatusBadge } from '@/components/common/status-badge';
+import type { Tone } from '@/components/common/tone';
+import { TwoLines } from '@/components/common/two-lines';
 import type { DataTableColumn } from '@/components/data-table/use-data-table';
 import ManagementPage from '@/components/views/management/management-page';
 import { getVehicleRows, type VehicleRow } from '@/services/fleet';
+import { getDocumentsStatus } from '@/utils/fleetStatus';
 import { formatDate } from '@/utils/formatDate';
+import { DocumentBars } from './components/document-bars';
+
+const getFirstExpiry = ({
+  registrationExpiry,
+  insuranceExpiry,
+  pollutionExpiry,
+}: VehicleRow): number =>
+  Math.min(
+    ...[registrationExpiry, insuranceExpiry, pollutionExpiry].map((date) =>
+      date ? new Date(date).getTime() : 0
+    )
+  );
+
+const getRowsByExpiry = (): VehicleRow[] =>
+  getVehicleRows().sort((a, b) => getFirstExpiry(a) - getFirstExpiry(b));
+
+const getTypeIcon = (type: string): { icon: LucideIcon; tone: Tone } => {
+  if (/truck|tanker/i.test(type)) {
+    return { icon: Truck, tone: 'warning' };
+  }
+  return /bus/i.test(type)
+    ? { icon: Bus, tone: 'success' }
+    : { icon: Car, tone: 'info' };
+};
+
+const EXPIRY_COLORS = {
+  Expired: 'font-medium text-destructive-900 dark:text-destructive-300',
+  'Expiring Soon': 'font-medium text-warning-900 dark:text-warning-300',
+  Valid: '',
+};
+
+function ExpiryDate({ date }: { date: string | null | undefined }) {
+  return (
+    <span className={EXPIRY_COLORS[getDocumentsStatus([date])]}>
+      {formatDate(date, 'd MMM yyyy')}
+    </span>
+  );
+}
+
+function YearScale() {
+  const now = new Date();
+  return (
+    <span className="grid w-40 grid-cols-4 xl:max-[1399px]:w-30">
+      <span className="sr-only">Time left on documents</span>
+      {[0, 3, 6, 9].map((months) => (
+        <span key={months} aria-hidden="true">
+          {format(addMonths(now, months), 'MMM')}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 const columns: DataTableColumn<VehicleRow>[] = [
   {
@@ -14,14 +81,32 @@ const columns: DataTableColumn<VehicleRow>[] = [
     id: 'vehicle',
     accessorFn: ({ number, model }) => `${number} ${model}`,
     cell: ({ row: { original } }) => (
-      <>
-        <p className="font-medium">{original.number}</p>
-        <p className="text-xs text-muted-foreground">{original.model}</p>
-      </>
+      <span className="flex items-center gap-2.5">
+        <IconTile {...getTypeIcon(original.type)} size="sm" />
+        <TwoLines
+          title={
+            <Plate number={original.number} className="text-[11px]/3.75" />
+          }
+          note={original.model}
+        />
+      </span>
     ),
   },
-  { header: 'Type', accessorKey: 'type' },
-  { header: 'Capacity', accessorKey: 'capacity' },
+  {
+    header: 'Type',
+    accessorKey: 'type',
+    cell: ({ row: { original } }) => (
+      <TwoLines
+        title={<span className="font-normal">{original.type}</span>}
+        note={original.capacity}
+      />
+    ),
+  },
+  {
+    header: 'Driver',
+    accessorKey: 'driver',
+    cell: ({ row }) => <Person name={row.original.driver} />,
+  },
   {
     id: 'status',
     filterFn: 'equalsString',
@@ -29,63 +114,92 @@ const columns: DataTableColumn<VehicleRow>[] = [
     header: 'Status',
     cell: ({ row }) => <StatusBadge status={row.original.status} />,
   },
-  { header: 'Current Driver', accessorKey: 'driver' },
+  {
+    id: 'timeLeft',
+    header: () => <YearScale />,
+    enableSorting: false,
+    cell: ({ row: { original } }) => (
+      <DocumentBars
+        insurance={original.insuranceExpiry}
+        pollution={original.pollutionExpiry}
+      />
+    ),
+  },
+  {
+    header: 'Insurance',
+    accessorKey: 'insuranceExpiry',
+    enableGlobalFilter: false,
+    cell: ({ row }) => <ExpiryDate date={row.original.insuranceExpiry} />,
+  },
+  {
+    header: 'Pollution',
+    accessorKey: 'pollutionExpiry',
+    enableGlobalFilter: false,
+    cell: ({ row }) => <ExpiryDate date={row.original.pollutionExpiry} />,
+  },
   {
     header: 'Documents',
     accessorKey: 'documents',
     cell: ({ row }) => <StatusBadge status={row.original.documents} />,
   },
-  {
-    header: 'Insurance Expiry',
-    accessorKey: 'insuranceExpiry',
-    enableGlobalFilter: false,
-    cell: ({ row }) => formatDate(row.original.insuranceExpiry),
-  },
-  {
-    header: 'Pollution Expiry',
-    accessorKey: 'pollutionExpiry',
-    enableGlobalFilter: false,
-    cell: ({ row }) => formatDate(row.original.pollutionExpiry),
-  },
 ];
 
+const LEGEND = (
+  <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-muted-foreground xl:ml-auto">
+    <li className="flex items-center gap-2">
+      <span className="size-3 rounded-xs bg-brand" />
+      Insurance ends
+    </li>
+    <li className="flex items-center gap-2">
+      <span className="size-3 rounded-xs bg-info-500" />
+      Pollution certificate ends
+    </li>
+  </ul>
+);
+
 export default function VehicleManagement() {
-  const rows = useMemo(getVehicleRows, []);
-  const onTrip = rows.filter((row) => row.status === 'On Trip').length;
+  const rows = useMemo(getRowsByExpiry, []);
+  const onTrip = rows.filter(({ status }) => status === 'On Trip').length;
+  const due = rows.filter(({ documents }) => documents !== 'Valid').length;
+  const toShare = (count: number) => (count / rows.length) * 100;
 
   return (
     <ManagementPage
       title="Vehicles"
-      description="Availability and document status of every vehicle"
+      description="First document to run out comes first"
       metrics={[
         {
-          title: 'Total Vehicles',
+          title: 'Total vehicles',
           value: rows.length,
           subtitle: 'In the fleet',
           icon: Truck,
         },
         {
-          title: 'On Trip',
+          title: 'On trip',
           value: onTrip,
-          subtitle: 'Currently on the road',
+          subtitle: 'On the road now',
           icon: Navigation,
-          color: 'info',
+          tone: 'info',
+          share: toShare(onTrip),
         },
         {
           title: 'Available',
           value: rows.length - onTrip,
           subtitle: 'Not on a trip',
           icon: CircleCheck,
-          color: 'success',
+          tone: 'success',
+          share: toShare(rows.length - onTrip),
         },
         {
-          title: 'Documents Due',
-          value: rows.filter((row) => row.documents !== 'Valid').length,
-          subtitle: 'Expired or expiring in 30 days',
-          icon: TriangleAlert,
-          color: 'destructive',
+          title: 'Documents due',
+          value: due,
+          subtitle: 'Expired or due in 30 days',
+          icon: ShieldAlert,
+          tone: 'destructive',
+          share: toShare(due),
         },
       ]}
+      legend={LEGEND}
       rows={rows}
       columns={columns}
       statuses={['On Trip', 'Available']}

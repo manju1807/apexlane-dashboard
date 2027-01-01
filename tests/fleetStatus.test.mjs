@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   getDocumentsStatus,
+  getMinutesLate,
   getTripStatus,
   isTripDelayed,
 } from '../src/utils/fleetStatus.ts';
@@ -49,4 +50,11 @@ test('reports the worst status among vehicle documents', () => {
     'Expired'
   );
   assert.equal(getDocumentsStatus([valid, null], now), 'Expired');
+});
+
+test('counts the minutes a trip left after the plan', () => {
+  const scheduledStart = at('08:00');
+  assert.equal(getMinutesLate({ scheduledStart, start: at('08:25') }), 25);
+  assert.equal(getMinutesLate({ scheduledStart, start: at('07:50') }), 0);
+  assert.equal(getMinutesLate({ scheduledStart, start: null }), 0);
 });

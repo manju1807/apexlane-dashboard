@@ -40,14 +40,13 @@ export function DriverTable({ data, onDriverSelect }: DriverTableProps) {
   const table = useDataTable({
     data,
     columns,
-    pageSize: 5,
     isSelectable: true,
   });
   const status = table.state.columnFilters.find(({ id }) => id === 'status');
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center gap-3 px-6">
+    <Card className="gap-0 overflow-hidden p-0">
+      <div className="flex flex-wrap items-center gap-3 p-4 xl:py-2 short:py-1">
         <SearchInput
           label="Search drivers"
           value={table.state.globalFilter ?? ''}

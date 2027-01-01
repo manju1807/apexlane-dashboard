@@ -1,31 +1,29 @@
-import DriverAnalysisCard from '@/app/(pages)/components/driver-analytics';
-import FleetStatsCard from '@/app/(pages)/components/fleets';
-import LocationStatsCard from '@/app/(pages)/components/location-detail';
-import PerformanceCard from '@/app/(pages)/components/performance-card';
-import TripsTracker from '@/app/(pages)/components/trip-tracker';
-import { PageHeader } from '@/components/common/page-header';
+import { Page } from '@/components/common/page';
 import { getDashboardStats } from '@/services';
+import { getRouteRows } from '@/services/fleet';
+import { DriversHero } from './components/drivers-hero';
+import { FleetCard } from './components/fleet-card';
+import { LateTrips } from './components/late-trips';
+import { RoutesCard } from './components/routes-card';
+import { TripTimeline } from './components/trip-timeline';
+import { TripTracker } from './components/trip-tracker';
 
 export default function DashboardHome() {
-  const { drivers, routes, trips, vehicles } = getDashboardStats();
+  const { drivers, trips, vehicles } = getDashboardStats();
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Dashboard"
-        description="Drivers, vehicles and trips at a glance"
-      />
-      <div className="@container">
-        <div className="reveal grid grid-cols-1 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-4">
-          <DriverAnalysisCard drivers={drivers} />
-          <PerformanceCard trips={trips} availableDrivers={drivers.available} />
-          <LocationStatsCard total={routes.total} />
-        </div>
+    <Page
+      title="Dashboard"
+      description="Drivers, vehicles and trips at a glance"
+    >
+      <div className="grid grid-flow-dense grid-cols-1 gap-4 *:min-w-0 sm:max-md:grid-cols-2 md:grid-cols-12 xl:h-(--screen) xl:max-h-200 xl:min-h-143 xl:grid-rows-[13.25rem_minmax(0,1fr)] xl:gap-3 xl:*:min-h-0 xl:*:overflow-hidden short:min-h-130 short:grid-rows-[11.5rem_minmax(0,1fr)] short:gap-2">
+        <DriversHero drivers={drivers} />
+        <LateTrips />
+        <TripTracker trips={trips} />
+        <RoutesCard routes={getRouteRows()} />
+        <TripTimeline total={trips.total} />
+        <FleetCard vehicles={vehicles} />
       </div>
-      <div className="reveal grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <FleetStatsCard vehicles={vehicles} />
-        <TripsTracker trips={trips} />
-      </div>
-    </div>
+    </Page>
   );
 }

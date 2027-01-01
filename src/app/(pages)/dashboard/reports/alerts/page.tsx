@@ -5,15 +5,24 @@ import {
   tripAlertColumns,
 } from '@/components/views/reports/columns';
 import ReportPage from '@/components/views/reports/report-page';
-import { ReportsService } from '@/services/reports';
+import { TripAlertsSummary } from '@/components/views/reports/trip-alerts-summary';
+import { isOverLimit, ReportsService } from '@/services/reports';
+
+const getRows = (start: Date, end: Date) =>
+  ReportsService.getTripAlertsData(start, end).sort(
+    (a, b) =>
+      Number(isOverLimit(b)) - Number(isOverLimit(a)) ||
+      (b.timestamp ?? '').localeCompare(a.timestamp ?? '')
+  );
 
 export default function TripAlertsReport() {
   return (
     <ReportPage
       title="Trip Alerts"
-      description="Speed violations and long idle times"
-      getRows={ReportsService.getTripAlertsData}
+      description="Over the limit first, then newest"
+      getRows={getRows}
       columns={tripAlertColumns}
+      renderSummary={(rows) => <TripAlertsSummary rows={rows} />}
       toExportRow={toTripAlertExport}
       exportFileName="trip_alerts_report"
     />

@@ -34,7 +34,7 @@ export function CompletionGauge({ percent, label }: CompletionGaugeProps) {
   }, [share]);
 
   return (
-    <div className="relative mx-auto w-full max-w-72">
+    <div className="relative mx-auto w-full max-w-44 min-w-0 xl:max-w-38">
       <svg viewBox="0 0 200 180" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-fill`} x1="0" y1="1" x2="1" y2="0">
@@ -69,11 +69,11 @@ export function CompletionGauge({ percent, label }: CompletionGaugeProps) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-4">
-        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="text-xs text-muted-foreground">{label}</span>
         <NumberTicker
           value={percent}
           suffix="%"
-          className="text-4xl font-semibold"
+          className="text-2xl font-semibold xl:text-xl"
         />
       </div>
     </div>

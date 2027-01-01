@@ -1,39 +1,32 @@
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { TONE_CLASSES, type Tone } from './tone';
 
-const iconTileVariants = cva(
-  'flex shrink-0 items-center justify-center rounded-md',
-  {
-    variants: {
-      tone: {
-        primary:
-          'bg-primary-100 text-primary-500 dark:bg-primary-500/20 dark:text-primary-300',
-        info: 'bg-info-100 text-info-700 dark:bg-info-500/20 dark:text-info-400',
-        success:
-          'bg-success-100 text-success-700 dark:bg-success-500/20 dark:text-success-400',
-        warning:
-          'bg-warning-100 text-warning-700 dark:bg-warning-500/20 dark:text-warning-400',
-        destructive:
-          'bg-destructive-100 text-destructive-600 dark:bg-destructive-500/20 dark:text-destructive-400',
-      },
-      size: {
-        default: 'size-10 [&_svg]:size-5',
-        sm: 'size-8 [&_svg]:size-4',
-      },
-    },
-    defaultVariants: { tone: 'primary', size: 'default' },
-  }
-);
-
-export type Tone = NonNullable<VariantProps<typeof iconTileVariants>['tone']>;
-
-interface IconTileProps extends VariantProps<typeof iconTileVariants> {
+interface IconTileProps {
   icon: LucideIcon;
+  tone?: Tone;
+  size?: 'default' | 'sm';
+  className?: string;
 }
 
-export function IconTile({ icon: Icon, tone, size }: IconTileProps) {
+export function IconTile({
+  icon: Icon,
+  tone = 'primary',
+  size = 'default',
+  className,
+}: IconTileProps) {
   return (
-    <span className={iconTileVariants({ tone, size })} aria-hidden="true">
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-lg bg-(--tone-soft) text-(--tone-ink)',
+        size === 'sm'
+          ? 'size-8 rounded-md [&_svg]:size-4.5'
+          : 'size-10 md:size-8 [&_svg]:size-5 md:[&_svg]:size-4.5',
+        TONE_CLASSES[tone],
+        className
+      )}
+      aria-hidden="true"
+    >
       <Icon />
     </span>
   );
