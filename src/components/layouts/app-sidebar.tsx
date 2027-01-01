@@ -36,14 +36,23 @@ export function AppSidebar() {
   }, []);
 
   return (
-    <Sidebar collapsible="icon" className="z-30 border-r-0! shadow-card">
-      <SidebarHeader className="h-19 justify-center border-b px-4 xl:h-18 short:h-15">
+    // The same space above and below as the top bar and the page.
+    <Sidebar
+      variant="floating"
+      collapsible="icon"
+      className="z-30 py-4 pr-0 pl-4 xl:py-3 short:py-2"
+    >
+      {/* As high as the top bar. */}
+      <SidebarHeader className="h-15.25 justify-center border-b px-4 xl:h-11.75 short:h-10.75">
         <Link
           href="/"
           onClick={() => setOpenMobile(false)}
           className="flex items-center gap-3 overflow-hidden rounded-md font-semibold text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
-          <LogoSVG fill="var(--color-brand)" className="size-8 shrink-0" />
+          <LogoSVG
+            fill="var(--color-brand)"
+            className="size-8 shrink-0 xl:size-7"
+          />
           <span className="whitespace-nowrap">Voyager Pro</span>
         </Link>
       </SidebarHeader>
