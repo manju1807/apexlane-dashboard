@@ -128,7 +128,7 @@ export interface DriverPerformanceMetrics {
   tripMetrics: {
     totalTrips: number;
     completedTrips: number;
-    onTimeRate: number;
+    onTimeRate: number | null;
     totalDistance: number;
     averageTripsPerDay: number;
   };
@@ -237,29 +237,6 @@ export interface ActivityEvent {
     documentType?: string;
     violationType?: string;
   };
-}
-
-// UI Components and Error Handling
-import { type ReactNode } from 'react';
-
-export interface ErrorBoundaryState {
-  hasError: boolean;
-  error: Error | null;
-}
-
-export interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback?: ReactNode;
-}
-
-export interface MainLayoutProps {
-  children: ReactNode;
-  initialPinned?: boolean;
-}
-
-export interface SidebarProps {
-  isPinned: boolean;
-  onPinChange: () => void;
 }
 
 // Filter and Sort Options

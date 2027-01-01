@@ -1,6 +1,7 @@
 import type { IdleReport } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const IdleReportsMock: IdleReport[] = [
+export const IdleReportsMock: IdleReport[] = shiftMockDates<IdleReport>([
   {
     id: 1,
     trip: 1, // Rajesh Kumar - IT Express Route
@@ -91,7 +92,7 @@ export const IdleReportsMock: IdleReport[] = [
     latitude: 17.626,
     longitude: 78.481,
   },
-];
+]);
 
 /* Idle Report Distribution:
 Total Reports: 10

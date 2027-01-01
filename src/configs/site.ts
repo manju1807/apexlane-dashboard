@@ -1,18 +1,9 @@
-import { Metadata, Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 
 // Font configurations
 export const inter = localFont({
-  src: [
-    {
-      path: '../app/fonts/Inter/Inter-VariableFont_opsz,wght.ttf',
-      style: 'normal',
-    },
-    {
-      path: '../app/fonts/Inter/Inter-Italic-VariableFont_opsz,wght.ttf',
-      style: 'italic',
-    },
-  ],
+  src: '../app/fonts/Inter/Inter-Variable.woff2',
   variable: '--font-inter',
   display: 'swap',
   weight: '100 900',

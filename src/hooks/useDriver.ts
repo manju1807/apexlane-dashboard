@@ -1,13 +1,13 @@
-import { useState, useCallback, useMemo } from 'react';
-import {
-  DriverFilters,
-  SortOption,
+import { useCallback, useMemo, useState } from 'react';
+import { driverService } from '@/services/driver';
+import type {
+  ActivityEvent,
   BulkOperation,
+  DriverFilters,
   EnhancedDriver,
   OverviewMetrics,
-  ActivityEvent,
+  SortOption,
 } from '@/types';
-import { driverService } from '@/services/driver';
 
 interface UseDriverOptions {
   initialFilters?: DriverFilters;
@@ -60,7 +60,7 @@ export const useDriver = (options: UseDriverOptions = {}): UseDriverReturn => {
         result = driverService.sortDrivers(result, sortOption);
       }
       return result;
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to fetch drivers');
       return [] as EnhancedDriver[]; // Explicitly type the empty array
     }
@@ -84,7 +84,7 @@ export const useDriver = (options: UseDriverOptions = {}): UseDriverReturn => {
         total,
       },
     };
-  }, [drivers]);
+  }, []);
 
   // Selection handlers
   const selectDriver = useCallback((driverId: number) => {
@@ -118,7 +118,7 @@ export const useDriver = (options: UseDriverOptions = {}): UseDriverReturn => {
         setError('Bulk operation failed');
       }
       return result;
-    } catch (err) {
+    } catch (_err) {
       setError('Failed to execute bulk operation');
       return false;
     } finally {
@@ -132,7 +132,7 @@ export const useDriver = (options: UseDriverOptions = {}): UseDriverReturn => {
       try {
         const driver = await driverService.getDriverById(driverId);
         return driver || null;
-      } catch (err) {
+      } catch (_err) {
         setError('Failed to fetch driver details');
         return null;
       }
@@ -145,7 +145,7 @@ export const useDriver = (options: UseDriverOptions = {}): UseDriverReturn => {
     async (driverId: number, limit?: number): Promise<ActivityEvent[]> => {
       try {
         return await driverService.getDriverTimeline(driverId, limit);
-      } catch (err) {
+      } catch (_err) {
         setError('Failed to fetch driver timeline');
         return [];
       }

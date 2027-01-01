@@ -1,250 +1,83 @@
-import { EnhancedDriver, DriverStatus } from '@/types';
-import { getStatusColor } from '@/utils/getStatusColor';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { ColumnDef } from '@tanstack/react-table';
-import { ChevronUp, ChevronDown, MapPin, MoreVertical } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Person } from '@/components/common/person';
+import { Plate } from '@/components/common/plate';
+import { StatusBadge } from '@/components/common/status-badge';
+import type { DataTableColumn } from '@/components/data-table/use-data-table';
+import { cn } from '@/lib/utils';
+import type { EnhancedDriver } from '@/types';
+import { DRIVER_STATUS_LABELS } from '@/utils/driverStatus';
+import { getDocumentsStatus } from '@/utils/fleetStatus';
 
-const getSafetyScoreColor = (value: number): string => {
-  if (value >= 90) return 'text-success-600';
-  if (value >= 70) return 'text-warning-600';
-  return 'text-destructive-600';
-};
+const LOW_SAFETY = 80;
 
-export const columns: ColumnDef<EnhancedDriver>[] = [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected()}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-        className="border border-border"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-        className="border border-border mb-2"
-      />
-    ),
-    enableSorting: false,
-  },
-  {
-    accessorKey: 'id',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>ID</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
-    cell: ({ row }) => (
-      <span className="text-muted-foreground">{row.getValue('id')}</span>
-    ),
-  },
+export const columns: DataTableColumn<EnhancedDriver>[] = [
   {
     accessorKey: 'fullname',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>Driver Name</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
-    cell: ({ row }) => {
-      const fullname = row.getValue<string>('fullname');
-      const initials = fullname
-        .split(' ')
-        .map((n) => n[0])
-        .join('');
-
-      return (
-        <div className="flex items-center gap-2">
-          <div className="h-8 w-8 rounded-full bg-primary-100 flex items-center justify-center">
-            <span className="text-sm font-medium text-primary-700">
-              {initials}
-            </span>
-          </div>
-          <span className="font-medium">{fullname}</span>
-        </div>
-      );
-    },
+    header: 'Driver',
+    enableHiding: false,
+    cell: ({ row }) => <Person name={row.original.fullname} />,
   },
   {
-    accessorKey: 'status',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>Status</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
+    id: 'vehicle',
+    accessorFn: ({ currentVehicle }) =>
+      currentVehicle?.vehicle_number ?? 'Unassigned',
+    header: 'Vehicle',
     cell: ({ row }) => (
-      <Badge className={getStatusColor(row.getValue('status'))}>
-        {row.getValue('status')}
-      </Badge>
+      <Plate number={row.original.currentVehicle?.vehicle_number} />
     ),
-    filterFn: (row, columnId, filterValue: DriverStatus[]) => {
-      if (!filterValue.length) return true;
-      return filterValue.includes(row.getValue(columnId));
-    },
   },
   {
-    accessorKey: 'currentVehicle.id',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>Current Vehicle</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
-    cell: ({ row }) => {
-      const vehicleId = row.getValue('currentVehicle.id');
-      return vehicleId ? (
-        <span className="font-medium">vehicleId</span>
-      ) : (
-        <span className="text-muted-foreground">Unassigned</span>
-      );
-    },
+    id: 'status',
+    accessorFn: ({ status }) => DRIVER_STATUS_LABELS[status],
+    filterFn: 'equalsString',
+    header: 'Status',
+    cell: ({ row }) => (
+      <StatusBadge status={DRIVER_STATUS_LABELS[row.original.status]} />
+    ),
   },
   {
-    accessorKey: 'metrics.safetyMetrics.safetyRating',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>Safety Score</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
+    id: 'licence',
+    accessorFn: ({ license_expiry }) => getDocumentsStatus([license_expiry]),
+    header: 'Licence',
+    cell: ({ row }) => (
+      <StatusBadge status={getDocumentsStatus([row.original.license_expiry])} />
+    ),
+  },
+  {
+    id: 'safety',
+    accessorFn: ({ metrics }) => metrics.safetyMetrics.safetyRating,
+    enableGlobalFilter: false,
+    header: 'Safety',
     cell: ({ row }) => {
-      const safetyMetrics = row.original.metrics?.safetyMetrics;
-      const score = safetyMetrics?.safetyRating;
-
-      if (score == null) {
-        return <span className="text-muted-foreground">N/A</span>;
-      }
-
+      const score = row.original.metrics.safetyMetrics.safetyRating;
       return (
-        <span className={`font-medium ${getSafetyScoreColor(score)}`}>
-          {score.toFixed(1)}%
+        <span className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="h-1 w-16 overflow-hidden rounded-full bg-border max-[1399px]:w-10"
+          >
+            <span
+              className={cn(
+                'block h-full',
+                score < LOW_SAFETY ? 'bg-warning-500' : 'bg-brand'
+              )}
+              style={{ width: `${score}%` }}
+            />
+          </span>
+          {score}%
         </span>
       );
     },
   },
   {
-    accessorKey: 'metrics.tripMetrics.onTimeRate',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>On-Time Rate</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
+    id: 'onTime',
+    accessorFn: ({ metrics }) => metrics.tripMetrics.onTimeRate,
+    enableGlobalFilter: false,
+    header: 'On time',
+    meta: { isNumeric: true },
     cell: ({ row }) => {
-      const onTimeRate = row.original.metrics?.tripMetrics?.onTimeRate;
-
-      if (onTimeRate == null) {
-        return <span className="text-muted-foreground">N/A</span>;
-      }
-
-      return <span className="font-medium">{onTimeRate.toFixed(1)}%</span>;
+      const rate = row.original.metrics.tripMetrics.onTimeRate;
+      return rate === null ? '—' : `${rate}%`;
     },
   },
-  {
-    accessorKey: 'state',
-    header: ({ column }) => {
-      const sorted = column.getIsSorted();
-      return (
-        <div className="flex items-center cursor-pointer">
-          <span>Region</span>
-          {sorted &&
-            (sorted === 'asc' ? (
-              <ChevronUp className="ml-2 h-4 w-4" />
-            ) : (
-              <ChevronDown className="ml-2 h-4 w-4" />
-            ))}
-        </div>
-      );
-    },
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <MapPin className="h-4 w-4 text-muted-foreground" />
-        <span>{row.getValue('state')}</span>
-      </div>
-    ),
-  },
-  {
-    id: 'actions',
-    enableSorting: false,
-    cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
-            <MoreVertical className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>View Details</DropdownMenuItem>
-          <DropdownMenuItem>Edit Driver</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive-600">
-            Deactivate
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
-  },
+  { accessorKey: 'state', header: 'Region' },
 ];

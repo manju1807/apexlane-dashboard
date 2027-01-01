@@ -23,6 +23,8 @@
 - 🖼️ **Lucide React** - Modern icon pack
 - 📊 **Recharts** - Data visualization library
 - 🌙 **next-themes** - Theme management
+- 🗂️ **TanStack Table** - Sorting, filtering and paging for tables
+- ✨ **anime.js** and **Magic UI** - Motion
 - 📱 **Responsive Design** - Mobile-first approach
 
 ## 👥 Target Audience

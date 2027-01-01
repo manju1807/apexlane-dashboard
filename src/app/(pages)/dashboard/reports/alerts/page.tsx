@@ -1,40 +1,32 @@
-// @/app/(pages)/reports/trip-alerts.tsx
 'use client';
 
-import ReportTemplate from '@/components/views/reports/report-template';
-import { useReports, reportColumns } from '@/hooks/useReports';
+import { AlertDetails } from '@/components/features/details/alert-details';
+import {
+  toTripAlertExport,
+  tripAlertColumns,
+} from '@/components/views/reports/columns';
+import ReportPage from '@/components/views/reports/report-page';
+import { TripAlertsSummary } from '@/components/views/reports/trip-alerts-summary';
+import { isOverLimit, ReportsService } from '@/services/reports';
+
+const getRows = (start: Date, end: Date) =>
+  ReportsService.getTripAlertsData(start, end).sort(
+    (a, b) =>
+      Number(isOverLimit(b)) - Number(isOverLimit(a)) ||
+      (b.timestamp ?? '').localeCompare(a.timestamp ?? '')
+  );
 
 export default function TripAlertsReport() {
-  const { tripAlertsData, dateRange, updateDateRange } = useReports();
-
-  const transformExportData = (data: any[]) => {
-    return data.map((item) => ({
-      'Alert ID': item.alertId,
-      'Trip ID': item.tripId,
-      Type: item.type,
-      Driver: item.driverName,
-      Vehicle: item.vehicleNumber,
-      Timestamp: item.timestamp,
-      'Duration (min)': item.duration,
-      Location: item.location,
-    }));
-  };
-
   return (
-    <ReportTemplate
-      title="Trip Alerts Report"
-      sections={[
-        {
-          title: 'Trip Alerts',
-          data: tripAlertsData,
-          columns: reportColumns.tripAlerts,
-        },
-      ]}
-      onDateRangeChange={updateDateRange}
-      initialStartDate={dateRange.startDate}
-      initialEndDate={dateRange.endDate}
+    <ReportPage
+      title="Trip Alerts"
+      description="Over the limit first, then newest"
+      getRows={getRows}
+      columns={tripAlertColumns}
+      renderSummary={(rows) => <TripAlertsSummary rows={rows} />}
+      renderDetails={(alert) => <AlertDetails alert={alert} />}
+      toExportRow={toTripAlertExport}
       exportFileName="trip_alerts_report"
-      transformExportData={transformExportData}
     />
   );
 }

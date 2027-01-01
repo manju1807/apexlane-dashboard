@@ -1,20 +1,19 @@
 import './globals.css';
-import { Providers } from '@/app/providers/tanstack-provider';
+import type { ReactNode } from 'react';
+import { ThemeProvider } from '@/app/providers/theme-provider';
 import { metadata, siteConfig, viewport } from '@/configs/site';
 
 export { metadata, viewport };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning={true}>
-      <body
-        className={`${siteConfig.fonts.inter.className} antialiased min-h-screen w-full h-full`}
-      >
-        <Providers>{children}</Providers>
+    <html
+      lang="en"
+      className={siteConfig.fonts.inter.variable}
+      suppressHydrationWarning
+    >
+      <body className="antialiased">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

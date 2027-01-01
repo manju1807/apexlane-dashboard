@@ -11,7 +11,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "incremental": true,
     "plugins": [
       {
@@ -27,9 +27,8 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "app/types/**.ts",
     "next.config.mjs",
-    "src/app/(pages)/dashboard/reports/layout.tsxs"
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

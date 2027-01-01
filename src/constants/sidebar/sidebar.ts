@@ -1,29 +1,19 @@
-import type { MenuSection } from '@/types/sidebar';
 import {
   Activity,
-  AlertCircle,
   Fuel,
   Home,
   MapPin,
   Navigation,
   Route,
+  TriangleAlert,
   Truck,
-  Users,
+  UsersRound,
 } from 'lucide-react';
-
-// Update the MenuSection type to include isDisabled
-declare module '@/types/sidebar' {
-  interface MenuItem {
-    icon: any;
-    label: string;
-    href: string;
-    isDisabled?: boolean;
-  }
-}
+import type { MenuSection } from '@/types/sidebar';
 
 export const MENU_STRUCTURE: MenuSection[] = [
   {
-    items: [{ icon: Home, label: 'Home', href: '/', isDisabled: false }],
+    items: [{ icon: Home, label: 'Home', href: '/' }],
   },
   {
     group: 'TRACKING',
@@ -32,13 +22,11 @@ export const MENU_STRUCTURE: MenuSection[] = [
         icon: MapPin,
         label: 'Live Maps',
         href: '/dashboard/maps',
-        isDisabled: false,
       },
       {
         icon: Navigation,
         label: 'Active Routes',
         href: '/dashboard/routes-management',
-        isDisabled: true, // Disabled for demonstration
       },
     ],
   },
@@ -46,23 +34,20 @@ export const MENU_STRUCTURE: MenuSection[] = [
     group: 'MANAGEMENT',
     items: [
       {
-        icon: Users,
+        icon: UsersRound,
         label: 'Drivers',
         href: '/dashboard/driver-management',
-        isDisabled: false,
       },
       {
         icon: Truck,
         label: 'Vehicles',
         href: '/dashboard/vehicle-management',
-        isDisabled: true,
       },
       {
         icon: Route,
         label: 'Trips',
         href: '/dashboard/trips-management',
-        isDisabled: true,
-      }, // Disabled for demonstration
+      },
     ],
   },
   {
@@ -72,19 +57,16 @@ export const MENU_STRUCTURE: MenuSection[] = [
         icon: Activity,
         label: 'Trip Activity',
         href: '/dashboard/reports/trip-activity',
-        isDisabled: false,
       },
       {
-        icon: AlertCircle,
+        icon: TriangleAlert,
         label: 'Trip Alerts',
         href: '/dashboard/reports/alerts',
-        isDisabled: false, // Disabled for demonstration
       },
       {
         icon: Fuel,
         label: 'Fuel & Maintenance',
         href: '/dashboard/reports/maintenance',
-        isDisabled: false, // Disabled for demonstration
       },
     ],
   },

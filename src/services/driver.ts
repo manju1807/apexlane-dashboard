@@ -1,33 +1,31 @@
 // services/driver.ts
 
-import {
-  Driver,
-  DateTime,
-  GpsData,
-  Vehicle,
-  Trip,
-  SpeedReport,
-  IdleReport,
-  VehicleMaintenance,
-  ActivityEvent,
-  EnhancedDriver,
-  DriverStatus,
-  DeviceStatus,
-  DocumentStatus,
-  DriverPerformanceMetrics,
-  DriverFilters,
-  SortOption,
-  BulkOperation,
-  ActivityType,
-} from '@/types';
-
 import { Drivers } from '@/constants/drivers';
-import { TripsMock } from '@/constants/trips';
 import { GpsDataMock } from '@/constants/gps-data';
-import { SpeedReportsMock } from '@/constants/speed-reports';
 import { IdleReportsMock } from '@/constants/idle-reports';
 import { VehicleMaintenanceMock } from '@/constants/maintenance-reports';
+import { SpeedReportsMock } from '@/constants/speed-reports';
+import { TripsMock } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
+import type {
+  ActivityEvent,
+  BulkOperation,
+  DateTime,
+  DeviceStatus,
+  DocumentStatus,
+  Driver,
+  DriverFilters,
+  DriverPerformanceMetrics,
+  DriverStatus,
+  EnhancedDriver,
+  GpsData,
+  IdleReport,
+  SortOption,
+  SpeedReport,
+  Trip,
+  Vehicle,
+  VehicleMaintenance,
+} from '@/types';
 
 // Core Driver Operations
 export const getAllDrivers = (): EnhancedDriver[] => {
@@ -69,7 +67,9 @@ export const getOverviewMetrics = () => {
         (d) => d.license_expiry && new Date(d.license_expiry) < now
       ).length,
       expiringSoon: enhancedDrivers.filter((d) => {
-        if (!d.license_expiry) return false;
+        if (!d.license_expiry) {
+          return false;
+        }
         const daysUntilExpiry =
           (new Date(d.license_expiry).getTime() - now.getTime()) /
           (1000 * 60 * 60 * 24);
@@ -122,29 +122,31 @@ const calculateDriverStatus = (
 // Timeline and Activity
 export const getDriverTimeline = (
   driverId: number,
-  limit: number = 5
+  limit = 5
 ): ActivityEvent[] => {
   const activities: ActivityEvent[] = [];
   const trips = TripsMock.filter((trip) => trip.driver === driverId);
 
   // Add trip events
-  trips.forEach((trip) => addTripEvents(activities, trip, driverId));
+  for (const trip of trips) {
+    addTripEvents(activities, trip, driverId);
+  }
 
   // Add violation events
   const speedViolations = SpeedReportsMock.filter((report) =>
     trips.some((trip) => trip.id === report.trip)
   );
-  speedViolations.forEach((violation) =>
-    addViolationEvent(activities, violation, driverId)
-  );
+  for (const violation of speedViolations) {
+    addViolationEvent(activities, violation, driverId);
+  }
 
   // Add maintenance events
   const maintenanceReports = VehicleMaintenanceMock.filter((report) =>
     trips.some((trip) => trip.id === report.trip)
   );
-  maintenanceReports.forEach((maintenance) =>
-    addMaintenanceEvent(activities, maintenance, driverId)
-  );
+  for (const maintenance of maintenanceReports) {
+    addMaintenanceEvent(activities, maintenance, driverId);
+  }
 
   return activities
     .sort(
@@ -156,15 +158,21 @@ export const getDriverTimeline = (
 
 // Document Management
 export const getDocumentStatus = (driver: Driver): DocumentStatus => {
-  if (!driver.license_expiry) return 'expired';
+  if (!driver.license_expiry) {
+    return 'expired';
+  }
 
   const now = new Date();
   const expiryDate = new Date(driver.license_expiry);
   const daysUntilExpiry =
     (expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
 
-  if (daysUntilExpiry < 0) return 'expired';
-  if (daysUntilExpiry <= 30) return 'expiring';
+  if (daysUntilExpiry < 0) {
+    return 'expired';
+  }
+  if (daysUntilExpiry <= 30) {
+    return 'expiring';
+  }
   return 'valid';
 };
 
@@ -174,8 +182,9 @@ export const filterDrivers = (
   filters: DriverFilters
 ): EnhancedDriver[] => {
   return drivers.filter((driver) => {
-    if (filters.status?.length && !filters.status.includes(driver.status))
+    if (filters.status?.length && !filters.status.includes(driver.status)) {
       return false;
+    }
 
     if (filters.search) {
       const searchLower = filters.search.toLowerCase();
@@ -191,23 +200,29 @@ export const filterDrivers = (
       const createdAt = new Date(driver.created_at);
       const start = new Date(filters.dateRange.start);
       const end = new Date(filters.dateRange.end);
-      if (createdAt < start || createdAt > end) return false;
+      if (createdAt < start || createdAt > end) {
+        return false;
+      }
     }
 
     if (filters.performanceThreshold !== undefined) {
       if (
         driver.metrics.safetyMetrics.safetyRating < filters.performanceThreshold
-      )
+      ) {
         return false;
+      }
     }
 
     if (filters.regions?.length) {
-      if (!driver.state || !filters.regions.includes(driver.state))
+      if (!driver.state || !filters.regions.includes(driver.state)) {
         return false;
+      }
     }
 
     if (filters.documentStatus) {
-      if (getDocumentStatus(driver) !== filters.documentStatus) return false;
+      if (getDocumentStatus(driver) !== filters.documentStatus) {
+        return false;
+      }
     }
 
     return true;
@@ -222,8 +237,12 @@ export const sortDrivers = (
     const aValue = getNestedValue(a, sort.field);
     const bValue = getNestedValue(b, sort.field);
 
-    if (aValue < bValue) return sort.direction === 'asc' ? -1 : 1;
-    if (aValue > bValue) return sort.direction === 'asc' ? 1 : -1;
+    if (aValue < bValue) {
+      return sort.direction === 'asc' ? -1 : 1;
+    }
+    if (aValue > bValue) {
+      return sort.direction === 'asc' ? 1 : -1;
+    }
     return 0;
   });
 };
@@ -280,8 +299,8 @@ const calculateTimeMetrics = (trips: Trip[]) => {
     completedTrips.length > 0
       ? completedTrips.reduce((sum, trip) => {
           const duration =
-            new Date(trip.end_time!).getTime() -
-            new Date(trip.start_time!).getTime();
+            new Date(trip.end_time || '').getTime() -
+            new Date(trip.start_time || '').getTime();
           return sum + duration;
         }, 0) /
         completedTrips.length /
@@ -337,12 +356,22 @@ const calculateEfficiencyMetrics = (
 // First, let's add all the missing helper functions before the driverService export:
 
 const calculateDeviceStatus = (gpsData: GpsData): DeviceStatus => {
-  if (!gpsData.battery_level || !gpsData.signal_strength) return 'offline';
+  if (!gpsData.battery_level || !gpsData.signal_strength) {
+    return 'offline';
+  }
 
-  if (gpsData.battery_level < 15) return 'critical';
-  if (gpsData.signal_strength === 0) return 'offline';
-  if (gpsData.signal_strength < 2) return 'poor';
-  if (gpsData.signal_strength < 4) return 'good';
+  if (gpsData.battery_level < 15) {
+    return 'critical';
+  }
+  if (gpsData.signal_strength === 0) {
+    return 'offline';
+  }
+  if (gpsData.signal_strength < 2) {
+    return 'poor';
+  }
+  if (gpsData.signal_strength < 4) {
+    return 'good';
+  }
   return 'excellent';
 };
 
@@ -350,9 +379,12 @@ const calculateStatus = (
   currentTrip: Trip | undefined,
   gpsData: GpsData
 ): DriverStatus => {
-  if (currentTrip) return 'on-trip';
-  if (gpsData.signal_strength && gpsData.signal_strength > 0)
+  if (currentTrip) {
+    return 'on-trip';
+  }
+  if (gpsData.signal_strength && gpsData.signal_strength > 0) {
     return 'available';
+  }
   return 'offline';
 };
 
@@ -477,8 +509,8 @@ const calculateAverageResponseTime = (trips: Trip[]): number => {
   const responseTimes = trips
     .filter((trip) => trip.scheduled_start_time && trip.start_time)
     .map((trip) => {
-      const scheduled = new Date(trip.scheduled_start_time!).getTime();
-      const actual = new Date(trip.start_time!).getTime();
+      const scheduled = new Date(trip.scheduled_start_time || '').getTime();
+      const actual = new Date(trip.start_time || '').getTime();
       return actual - scheduled;
     });
 
@@ -520,14 +552,17 @@ const getLastBreakTime = (trips: Trip[]): DateTime | undefined => {
 
 const calculateSuddenEvents = (
   trips: Trip[],
-  type: 'braking' | 'acceleration'
+  _type: 'braking' | 'acceleration'
 ): number => {
   // Mock implementation - in real app would analyze speed data
-  return Math.floor(Math.random() * 5); // Mock random number of events
+  // Fixed per driver, so scores do not change on reload
+  return trips.reduce((sum, trip) => sum + trip.id, 0) % 5;
 };
 
 const calculateAverageSpeedScore = (speedReports: SpeedReport[]): number => {
-  if (speedReports.length === 0) return 100;
+  if (speedReports.length === 0) {
+    return 100;
+  }
 
   const violations = speedReports.filter(
     (report) => report.speed && report.speed > 0
@@ -548,7 +583,9 @@ const calculateSafetyRating = (
 };
 
 const calculateAverageIdleTime = (idleReports: IdleReport[]): number => {
-  if (idleReports.length === 0) return 0;
+  if (idleReports.length === 0) {
+    return 0;
+  }
 
   return (
     idleReports.reduce((total, report) => {
@@ -563,25 +600,32 @@ const calculateAverageIdleTime = (idleReports: IdleReport[]): number => {
   );
 };
 
-const calculateFuelEfficiency = (trips: Trip[]): number => {
+const calculateFuelEfficiency = (_trips: Trip[]): number => {
   // Mock implementation - would need actual fuel consumption data
   return 8.5; // Mock km/l value
 };
 
-const calculateRouteAdherence = (trips: Trip[]): number => {
+const calculateRouteAdherence = (_trips: Trip[]): number => {
   // Mock implementation - would need actual route tracking data
   return 92; // Mock percentage
 };
 
-const getNestedValue = (obj: any, path: string): any => {
-  return path.split('.').reduce((current, key) => current?.[key], obj);
+const getNestedValue = (obj: unknown, path: string): string | number => {
+  return path
+    .split('.')
+    .reduce(
+      (current, part) => (current as Record<string, unknown>)?.[part],
+      obj
+    ) as string | number;
 };
 
 // Bulk operation handlers
 const handleBulkStatusUpdate = async (
   operation: BulkOperation
 ): Promise<boolean> => {
-  if (!operation.payload?.status) return false;
+  if (!operation.payload?.status) {
+    return false;
+  }
   // Mock implementation - would need actual API calls
   return true;
 };
@@ -589,7 +633,9 @@ const handleBulkStatusUpdate = async (
 const handleBulkVehicleAssign = async (
   operation: BulkOperation
 ): Promise<boolean> => {
-  if (!operation.payload?.vehicleId) return false;
+  if (!operation.payload?.vehicleId) {
+    return false;
+  }
   // Mock implementation - would need actual API calls
   return true;
 };
@@ -597,13 +643,17 @@ const handleBulkVehicleAssign = async (
 const handleBulkDocumentUpdate = async (
   operation: BulkOperation
 ): Promise<boolean> => {
-  if (!operation.payload?.documentType) return false;
+  if (!operation.payload?.documentType) {
+    return false;
+  }
   // Mock implementation - would need actual API calls
   return true;
 };
 
 const handleBulkExport = async (operation: BulkOperation): Promise<boolean> => {
-  if (!operation.payload?.exportFormat) return false;
+  if (!operation.payload?.exportFormat) {
+    return false;
+  }
   // Mock implementation - would need actual export logic
   return true;
 };
@@ -622,27 +672,33 @@ const getBreakCount = (trips: Trip[]): number => {
   return breaks;
 };
 
-const calculateOnTimeRate = (trips: Trip[]): number => {
-  const completedTrips = trips.filter((trip) => trip.end_time);
-  if (completedTrips.length === 0) return 0;
+const calculateOnTimeRate = (trips: Trip[]): number | null => {
+  const startedTrips = trips.filter((trip) => trip.start_time);
+  if (startedTrips.length === 0) {
+    return null;
+  }
 
-  const onTimeTrips = completedTrips.filter((trip) => {
-    if (!trip.scheduled_start_time || !trip.start_time) return false;
+  const onTimeTrips = startedTrips.filter((trip) => {
+    if (!trip.scheduled_start_time || !trip.start_time) {
+      return false;
+    }
     const scheduledStart = new Date(trip.scheduled_start_time).getTime();
     const actualStart = new Date(trip.start_time).getTime();
     // Consider 15 minutes buffer for on-time
     return actualStart - scheduledStart <= 15 * 60 * 1000;
   });
 
-  return (onTimeTrips.length / completedTrips.length) * 100;
+  return (onTimeTrips.length / startedTrips.length) * 100;
 };
 
 const calculateAverageTripsPerDay = (trips: Trip[]): number => {
-  if (trips.length === 0) return 0;
+  if (trips.length === 0) {
+    return 0;
+  }
 
   const dates = trips
     .filter((trip) => trip.start_time)
-    .map((trip) => new Date(trip.start_time!).toDateString());
+    .map((trip) => new Date(trip.start_time || '').toDateString());
 
   const uniqueDates = new Set(dates);
   return uniqueDates.size > 0 ? trips.length / uniqueDates.size : 0;

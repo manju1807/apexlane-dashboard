@@ -1,6 +1,7 @@
 import type { Vehicle } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const Vehicles: Vehicle[] = [
+export const Vehicles = shiftMockDates<Vehicle>([
   {
     id: 1,
     vehicle_number: 'TS 13 AB 1234',
@@ -12,9 +13,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS13/20230123/0001',
     rc_expiry: '2028-01-22T00:00:00Z',
     insurance_number: 'INS123456789',
-    insurance_expiry: '2024-12-31T00:00:00Z',
+    insurance_expiry: '2024-12-20T00:00:00Z',
     pollution_number: 'PUC123456',
-    pollution_expiry: '2024-06-30T00:00:00Z',
+    pollution_expiry: '2025-06-30T00:00:00Z',
     owner_name: 'Venkatesh Transport Co',
     owner_contact: '+91-9845012345',
     speed_limit: 120,
@@ -33,7 +34,7 @@ export const Vehicles: Vehicle[] = [
     insurance_number: 'INS987654321',
     insurance_expiry: '2024-11-30T00:00:00Z',
     pollution_number: 'PUC234567',
-    pollution_expiry: '2024-05-31T00:00:00Z',
+    pollution_expiry: '2025-05-31T00:00:00Z',
     owner_name: 'Telangana Logistics Ltd',
     owner_contact: '+91-9944123456',
     speed_limit: 80,
@@ -50,9 +51,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS10/20230310/0003',
     rc_expiry: '2028-03-09T00:00:00Z',
     insurance_number: 'INS456789123',
-    insurance_expiry: '2024-10-31T00:00:00Z',
+    insurance_expiry: '2025-10-31T00:00:00Z',
     pollution_number: 'PUC345678',
-    pollution_expiry: '2024-07-31T00:00:00Z',
+    pollution_expiry: '2025-07-31T00:00:00Z',
     owner_name: 'State Transport Corp',
     owner_contact: '+91-9447234567',
     speed_limit: 80,
@@ -69,9 +70,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS16/20230405/0004',
     rc_expiry: '2028-04-04T00:00:00Z',
     insurance_number: 'INS234567890',
-    insurance_expiry: '2024-09-30T00:00:00Z',
+    insurance_expiry: '2025-09-30T00:00:00Z',
     pollution_number: 'PUC456789',
-    pollution_expiry: '2024-08-31T00:00:00Z',
+    pollution_expiry: '2025-08-31T00:00:00Z',
     owner_name: 'Hyderabad Oil Carriers',
     owner_contact: '+91-9848345678',
     speed_limit: 60,
@@ -88,9 +89,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS22/20230520/0005',
     rc_expiry: '2028-05-19T00:00:00Z',
     insurance_number: 'INS345678901',
-    insurance_expiry: '2024-08-31T00:00:00Z',
+    insurance_expiry: '2025-08-31T00:00:00Z',
     pollution_number: 'PUC567890',
-    pollution_expiry: '2024-09-30T00:00:00Z',
+    pollution_expiry: '2025-09-30T00:00:00Z',
     owner_name: 'Krishna Travels',
     owner_contact: '+91-9845456789',
     speed_limit: 120,
@@ -107,9 +108,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS25/20230615/0006',
     rc_expiry: '2028-06-14T00:00:00Z',
     insurance_number: 'INS456789012',
-    insurance_expiry: '2024-07-31T00:00:00Z',
+    insurance_expiry: '2025-07-31T00:00:00Z',
     pollution_number: 'PUC678901',
-    pollution_expiry: '2024-10-31T00:00:00Z',
+    pollution_expiry: '2025-10-31T00:00:00Z',
     owner_name: 'Express Logistics',
     owner_contact: '+91-9942567890',
     speed_limit: 80,
@@ -126,7 +127,7 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS28/20230710/0007',
     rc_expiry: '2028-07-09T00:00:00Z',
     insurance_number: 'INS567890123',
-    insurance_expiry: '2024-06-30T00:00:00Z',
+    insurance_expiry: '2025-06-30T00:00:00Z',
     pollution_number: 'PUC789012',
     pollution_expiry: '2024-11-30T00:00:00Z',
     owner_name: 'City Tours',
@@ -145,9 +146,9 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS31/20230805/0008',
     rc_expiry: '2028-08-04T00:00:00Z',
     insurance_number: 'INS678901234',
-    insurance_expiry: '2024-05-31T00:00:00Z',
+    insurance_expiry: '2025-05-31T00:00:00Z',
     pollution_number: 'PUC890123',
-    pollution_expiry: '2024-12-31T00:00:00Z',
+    pollution_expiry: '2024-12-20T00:00:00Z',
     owner_name: 'School Transport Services',
     owner_contact: '+91-9912789012',
     speed_limit: 80,
@@ -164,7 +165,7 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS34/20230920/0009',
     rc_expiry: '2028-09-19T00:00:00Z',
     insurance_number: 'INS789012345',
-    insurance_expiry: '2024-04-30T00:00:00Z',
+    insurance_expiry: '2025-04-30T00:00:00Z',
     pollution_number: 'PUC901234',
     pollution_expiry: '2025-01-31T00:00:00Z',
     owner_name: 'Corporate Fleet Solutions',
@@ -183,7 +184,7 @@ export const Vehicles: Vehicle[] = [
     registration_number: 'TS37/20231015/0010',
     rc_expiry: '2028-10-14T00:00:00Z',
     insurance_number: 'INS890123456',
-    insurance_expiry: '2024-03-31T00:00:00Z',
+    insurance_expiry: '2025-03-31T00:00:00Z',
     pollution_number: 'PUC012345',
     pollution_expiry: '2025-02-28T00:00:00Z',
     owner_name: 'Highway Carriers',
@@ -191,7 +192,7 @@ export const Vehicles: Vehicle[] = [
     speed_limit: 80,
     created_at: '2023-10-15T22:10:00Z',
   },
-];
+]);
 
 /* Vehicle Distribution:
 Total Vehicles: 10
@@ -214,8 +215,8 @@ Speed Limits:
 
 Document Expiry:
 - RC: All valid until 2028
-- Insurance: Spread across 2024
-- Pollution: Spread across 2024-2025
+- Insurance: 1 expired, 1 expiring within a month, 8 valid
+- Pollution: 1 expired, 1 expiring within a month, 8 valid
 
 Vehicle Ages:
 - Created between Jan 2023 - Oct 2023

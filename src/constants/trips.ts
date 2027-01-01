@@ -1,6 +1,7 @@
 import type { Trip } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const TripsMock: Trip[] = [
+export const TripsMock: Trip[] = shiftMockDates<Trip>([
   {
     id: 1,
     driver: 1, // Rajesh Kumar Sharma
@@ -171,7 +172,7 @@ export const TripsMock: Trip[] = [
     is_speeding: false,
     created_at: '2024-11-30T12:15:00Z',
   },
-];
+]);
 
 /* Trip Distribution:
 Total Trips: 10

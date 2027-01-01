@@ -1,6 +1,7 @@
 import type { FuelInfo } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const FuelInfoMock: FuelInfo[] = [
+export const FuelInfoMock: FuelInfo[] = shiftMockDates<FuelInfo>([
   {
     id: 1,
     trip: 1, // Rajesh Kumar - Toyota Innova
@@ -91,7 +92,7 @@ export const FuelInfoMock: FuelInfo[] = [
     fuel_cost: 4004.0, // Rs 104/liter
     fuel_filled_time: '2024-11-30T09:15:00Z',
   },
-];
+]);
 
 /* Fuel Report Distribution:
 Total Reports: 10

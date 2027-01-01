@@ -1,168 +1,134 @@
-// Types
-
-import { EnhancedDriver } from '@/types';
-import { Separator } from '@/components/ui/separator';
-import { Car, MapPin, Shield, LineChart, Activity } from 'lucide-react';
 import {
-  ResponsiveContainer,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Line,
-} from 'recharts';
-import { getInitials } from '@/utils/getInitials';
-import { Badge } from '@/components/ui/badge';
-import { getStatusColor } from '@/utils/getStatusColor';
+  type LucideIcon,
+  Navigation,
+  TriangleAlert,
+  Wrench,
+} from 'lucide-react';
+import { Plate } from '@/components/common/plate';
+import { StatusBadge } from '@/components/common/status-badge';
+import { TONE_CLASSES, type Tone } from '@/components/common/tone';
+import {
+  Cover,
+  DetailTrigger,
+} from '@/components/features/details/detail-parts';
+import { DriverDetails } from '@/components/features/details/driver-details';
+import {
+  DRIVER_PRESENCE,
+  DriverScores,
+  LicenceStrip,
+} from '@/components/features/details/driver-parts';
+import { DriverPhoto } from '@/components/features/details/driver-photo';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import type { ActivityType, EnhancedDriver } from '@/types';
+import { DRIVER_STATUS_LABELS } from '@/utils/driverStatus';
+import { formatDate } from '@/utils/formatDate';
 
-interface DriverDetailsPanelProps {
-  selectedDriver?: EnhancedDriver | null;
-}
+const RECENT_ACTIVITY_LIMIT = 3;
 
-// DriverDetailsPanel Component
-const DriverDetailsPanel: React.FC<DriverDetailsPanelProps> = ({
-  selectedDriver,
-}) => {
-  if (!selectedDriver) {
-    return (
-      <div className="flex items-center justify-center h-full text-muted-foreground">
-        Select a driver to view details
-      </div>
-    );
-  }
-
-  return (
-    <div className="h-full p-4 space-y-6 overflow-y-auto">
-      {/* Driver Header */}
-      <div className="flex flex-col items-center">
-        {/* Profile Picture and Initials */}
-        <div className="h-24 w-24 rounded-full bg-primary-100 flex items-center justify-center">
-          <span className="text-3xl font-semibold text-primary-500">
-            {getInitials(selectedDriver.fullname)}
-          </span>
-        </div>
-        {/* Driver Details */}
-        <div className="flex flex-col items-center space-y-2 py-3 w-full">
-          <h3 className="text-lg font-semibold">{selectedDriver.fullname}</h3>
-          <Badge className={getStatusColor(selectedDriver.status)}>
-            {selectedDriver.status}
-          </Badge>
-        </div>
-      </div>
-
-      <Separator orientation="horizontal" />
-
-      {/* Quick Stats */}
-      <div className="text-nowrap">
-        <h4 className="text-sm font-semibold mb-4">Performance Overview</h4>
-        <div className="grid grid-cols-3 gap-4">
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver?.metrics?.safetyMetrics?.safetyRating}%
-            </div>
-            <div className="text-xs text-muted-foreground">Safety Score</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver.metrics.tripMetrics.onTimeRate}%
-            </div>
-            <div className="text-xs text-muted-foreground">On-Time Rate</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver.metrics.timeManagement.breakTimeCompliance}%
-            </div>
-            <div className="text-xs text-muted-foreground">
-              Break Compliance
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Vehicle & Trip Info */}
-      <div>
-        <h4 className="text-sm font-semibold mb-4">Current Status</h4>
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Car className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Current Vehicle</span>
-            </div>
-            <span className="text-sm font-medium">
-              {selectedDriver.currentVehicle?.id || 'Unassigned'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Region</span>
-            </div>
-            <span className="text-sm font-medium">{selectedDriver.state}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">License</span>
-            </div>
-            <span className="text-sm font-medium">
-              {selectedDriver.license_number}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Current Trip */}
-      {/* {selectedDriver.currentTrip && (
-        <>
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-sm font-semibold">
-                Active Trip {selectedDriver.currentTrip.id}
-              </h4>
-              <div className="px-2 py-1 text-xs bg-primary-100 text-primary-700 rounded">
-                In Progress
-              </div>
-            </div>
-            <div className="h-[120px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={[]}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="time" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="speed" stroke="#7367F0" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </>
-      )} 
-      */}
-      {/* Recent Activity */}
-      <div>
-        <h4 className="text-sm font-semibold mb-4">Recent Activity</h4>
-        <div className="space-y-4">
-          {selectedDriver.recentActivity.length <= 0 ? (
-            <p className="text-center text-muted-foreground text-sm tracking-tight leading-3">
-              No recent activity found!
-            </p>
-          ) : (
-            selectedDriver.recentActivity.slice(0, 4).map((activity, index) => (
-              <div key={index} className="flex items-start gap-3">
-                <Activity className="h-4 w-4 text-primary-500 mt-1" />
-                <div>
-                  <p className="text-sm">{activity.description}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(activity.timestamp).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
+const TRIP_LOOK = { icon: Navigation, tone: 'info' } as const;
+const ACTIVITY_LOOKS: Partial<
+  Record<ActivityType, { icon: LucideIcon; tone: Tone }>
+> = {
+  violation: { icon: TriangleAlert, tone: 'destructive' },
+  maintenance: { icon: Wrench, tone: 'primary' },
 };
 
-export default DriverDetailsPanel;
+interface DriverPanelProps {
+  driver: EnhancedDriver;
+}
+
+function RecentActivity({ driver }: DriverPanelProps) {
+  const activity = driver.recentActivity.slice(0, RECENT_ACTIVITY_LIMIT);
+
+  return (
+    <section>
+      <h3 className="text-sm font-semibold">Recent activity</h3>
+      {activity.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No recent activity.</p>
+      ) : (
+        <ol className="mt-2 text-[13px]/4.5">
+          {activity.map(({ type, id, timestamp, description }) => {
+            const { icon: Icon, tone } = ACTIVITY_LOOKS[type] ?? TRIP_LOOK;
+            return (
+              <li
+                key={`${type}-${id}-${timestamp}`}
+                className="group relative flex gap-2.5 pb-3 last:pb-0 short:nth-3:hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-7 bottom-0 left-3.5 w-0.5 -translate-x-1/2 bg-border group-last:hidden"
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full bg-(--tone-soft) text-(--tone-ink)',
+                    TONE_CLASSES[tone]
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                </span>
+                <span>
+                  {description}
+                  <span className="block text-xs text-muted-foreground">
+                    {formatDate(timestamp, 'd MMM yyyy, HH:mm')}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+export function DriverPanel({ driver }: DriverPanelProps) {
+  const { currentVehicle, fullname, state, status } = driver;
+
+  return (
+    <Card className="gap-0 overflow-hidden p-0">
+      <p role="status" className="sr-only">
+        Showing {fullname}
+      </p>
+      <Cover
+        className="xl:h-16"
+        visual={
+          <DriverPhoto name={fullname} presence={DRIVER_PRESENCE[status]} />
+        }
+        aside={<StatusBadge status={DRIVER_STATUS_LABELS[status]} />}
+        action={
+          <DetailTrigger
+            details={<DriverDetails driver={driver} />}
+            className="absolute top-2.5 right-3 rounded-md bg-black/25 px-2.5 py-1 text-xs font-medium text-white hover:bg-black/40"
+          >
+            Full profile
+          </DetailTrigger>
+        }
+      />
+      {/* The key makes the details enter again for each driver. */}
+      <div
+        key={driver.id}
+        className="reveal grid gap-4 p-5 pt-3 md:max-xl:grid-cols-2 md:max-xl:gap-x-8 xl:gap-3.5 xl:p-4 xl:pt-2.5 short:gap-2.5"
+      >
+        <div className="space-y-3 short:space-y-2">
+          <div>
+            <h2 className="text-lg/6 font-semibold">{fullname}</h2>
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+              {state}
+              {currentVehicle && (
+                <Plate
+                  number={currentVehicle.vehicle_number}
+                  className="text-[11px]/3.75"
+                />
+              )}
+            </div>
+          </div>
+          <LicenceStrip driver={driver} />
+          <DriverScores driver={driver} />
+        </div>
+        <RecentActivity driver={driver} />
+      </div>
+    </Card>
+  );
+}

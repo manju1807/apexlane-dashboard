@@ -1,6 +1,7 @@
 import type { Driver } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const Drivers: Driver[] = [
+export const Drivers: Driver[] = shiftMockDates<Driver>([
   {
     id: 1,
     fullname: 'Rajesh Kumar Sharma',
@@ -157,7 +158,7 @@ export const Drivers: Driver[] = [
     license_expiry: '2025-09-30T00:00:00Z',
     created_at: '2023-09-15T19:20:00Z',
   },
-];
+]);
 
 /* Driver Distribution:
 Total Drivers: 12

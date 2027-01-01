@@ -1,110 +1,90 @@
 'use client';
 
-import React from 'react';
+import {
+  CircleCheck,
+  Navigation,
+  TriangleAlert,
+  UsersRound,
+} from 'lucide-react';
+import { useMemo } from 'react';
+import { MetricGrid } from '@/components/common/metric-card';
+import { Page } from '@/components/common/page';
 import { useDriver } from '@/hooks/useDriver';
-import { Users, UserCheck, AlertTriangle, Clock } from 'lucide-react';
-import { DriverTableContainer } from './components/driver-table';
-import DriverDetailsPanel from './components/driver-panel';
-import MetricCard from './components/metric-card';
+import type { EnhancedDriver } from '@/types';
+import { getDocumentsStatus } from '@/utils/fleetStatus';
+import { DriverPanel } from './components/driver-panel';
+import { DriverTable } from './components/driver-table';
 import { StatusCards } from './components/status-card';
 
-// Main DriverManagement Component
-const DriverManagement = () => {
+const LICENCE_ORDER = ['Expired', 'Expiring Soon', 'Valid'];
+
+const getUrgency = ({ license_expiry, status }: EnhancedDriver): number =>
+  LICENCE_ORDER.indexOf(getDocumentsStatus([license_expiry])) * 2 +
+  (status === 'on-trip' ? 0 : 1);
+
+export default function DriverManagement() {
   const {
-    drivers,
+    drivers: allDrivers,
     selectedDrivers,
     overviewMetrics,
     selectDriver,
-    isLoading,
-    error,
   } = useDriver();
-
-  React.useEffect(() => {
-    if (drivers.length > 0 && selectedDrivers.length === 0) {
-      selectDriver(drivers[0].id);
-    }
-  }, [drivers, selectedDrivers, selectDriver]);
-
+  const drivers = useMemo(
+    () => allDrivers.toSorted((a, b) => getUrgency(a) - getUrgency(b)),
+    [allDrivers]
+  );
+  const toShare = (count: number) => (count / drivers.length) * 100;
   const selectedDriver =
-    drivers.find((d) => d.id === selectedDrivers[0]) || drivers[0];
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
-
-  if (error) {
-    return <div>Error: {error}</div>;
-  }
-
-  const metricsData = [
-    {
-      title: 'Total Drivers',
-      value: overviewMetrics?.totalCount || 0,
-      subtitle: 'Registered drivers',
-      icon: Users,
-      trend: 5,
-      color: 'primary',
-    },
-    {
-      title: 'Active Drivers',
-      value: overviewMetrics.activeCount,
-      subtitle: 'Currently on trip',
-      icon: UserCheck,
-      trend: 2,
-      color: 'success',
-    },
-    {
-      title: 'Available Drivers',
-      value: overviewMetrics.availableCount,
-      subtitle: 'Ready for dispatch',
-      icon: Clock,
-      trend: -3,
-      color: 'warning',
-    },
-    {
-      title: 'Critical Issues',
-      value: overviewMetrics.criticalIssues.total,
-      subtitle: 'Require attention',
-      icon: AlertTriangle,
-      color: 'destructive',
-    },
-  ];
+    drivers.find(({ id }) => id === selectedDrivers[0]) ?? drivers[0];
 
   return (
-    <div className="md:max-w-[86rem] max-w-[100dvw] overflow-x-auto overflow-y-auto p-4">
-      <div className="h-full relative">
-        <div className="grid grid-cols-1 md:grid-cols-[380px,1fr] gap-4 h-full">
-          {/* Left Sidebar */}
-          <div className="space-y-4 p-4 overflow-y-auto bg-card rounded-md shadow-md">
-            <DriverDetailsPanel selectedDriver={selectedDriver} />
-          </div>
-
-          {/* Main Content */}
-          <div className="space-y-4">
-            {/* Metrics Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {metricsData.map((metric) => (
-                <MetricCard key={metric.title} {...metric} />
-              ))}
-            </div>
-
-            {/* Secondary Metrics */}
-            <StatusCards overviewMetrics={overviewMetrics} drivers={drivers} />
-
-            {/* Actions and Table Section */}
-            <div className="min-h-[400px]">
-              <DriverTableContainer
-                data={drivers}
-                onDriverSelect={selectDriver}
-                statusFilters={[]}
-                searchTerm={''}
-              />
-            </div>
-          </div>
+    <Page
+      title="Drivers"
+      description="Licence problems first. Pick a driver to see more"
+    >
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-3 xl:max-[1399px]:grid-cols-[15rem_minmax(0,1fr)] short:gap-2">
+        <div className="min-w-0">
+          {selectedDriver && <DriverPanel driver={selectedDriver} />}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 xl:gap-3 short:gap-2">
+          <MetricGrid
+            metrics={[
+              {
+                title: 'Total drivers',
+                value: overviewMetrics.totalCount,
+                subtitle: 'Registered',
+                icon: UsersRound,
+              },
+              {
+                title: 'Active',
+                value: overviewMetrics.activeCount,
+                share: toShare(overviewMetrics.activeCount),
+                subtitle: 'On a trip now',
+                icon: Navigation,
+                tone: 'info',
+              },
+              {
+                title: 'Available',
+                value: overviewMetrics.availableCount,
+                share: toShare(overviewMetrics.availableCount),
+                subtitle: 'Ready to send',
+                icon: CircleCheck,
+                tone: 'success',
+              },
+              {
+                title: 'Critical issues',
+                value: overviewMetrics.criticalIssues.total,
+                share: toShare(overviewMetrics.criticalIssues.total),
+                subtitle: 'Need attention',
+                icon: TriangleAlert,
+                tone: 'destructive',
+              },
+            ]}
+          />
+          <StatusCards overviewMetrics={overviewMetrics} drivers={drivers} />
+          <DriverTable data={drivers} onDriverSelect={selectDriver} />
         </div>
       </div>
-    </div>
+    </Page>
   );
-};
-
-export default DriverManagement;
+}
