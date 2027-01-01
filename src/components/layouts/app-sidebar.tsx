@@ -68,7 +68,7 @@ export function AppSidebar() {
             fill="var(--color-brand)"
             className="size-8 shrink-0 xl:size-7"
           />
-          <span className="whitespace-nowrap">Voyager Pro</span>
+          <span className="whitespace-nowrap">Apexlane</span>
         </Link>
       </SidebarHeader>
       <SidebarContent className="py-2">

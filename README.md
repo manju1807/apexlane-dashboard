@@ -1,6 +1,6 @@
-# 🚚 Voyager Pro - Advanced Fleet Management & Logistics Dashboard
+# 🚚 Apexlane - Advanced Fleet Management & Logistics Dashboard
 
-**Voyager Pro** is a comprehensive fleet management solution that offers real-time vehicle tracking, driver management, trip monitoring, and detailed analytics. Built for logistics operations and transportation businesses, it provides powerful tools for efficient fleet operations management.
+**Apexlane** is a comprehensive fleet management solution that offers real-time vehicle tracking, driver management, trip monitoring, and detailed analytics. Built for logistics operations and transportation businesses, it provides powerful tools for efficient fleet operations management.
 
 ## 🚀 Key Features
 
@@ -37,13 +37,13 @@
 
 ## 🏃‍♂️ Running the Project
 
-To run Voyager Pro locally, follow these steps:
+To run Apexlane locally, follow these steps:
 
 1. 📥 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/voyager-pro.git
-cd voyager-pro
+git clone https://github.com/manju1807/trip-management-app.git
+cd trip-management-app
 ```
 
 2.📦 Set up environment variables:

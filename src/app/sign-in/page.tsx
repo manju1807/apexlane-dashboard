@@ -8,7 +8,7 @@ import LogoSVG from '@/custom/svgs/logo-svg';
 import { signIn } from './actions';
 import { PixelField } from './pixel-field';
 
-export const metadata: Metadata = { title: 'Sign in | Voyager Pro' };
+export const metadata: Metadata = { title: 'Sign in' };
 
 export default function SignInPage() {
   return (
@@ -26,7 +26,7 @@ export default function SignInPage() {
         <div className="reveal flex flex-1 flex-col p-6 md:p-10 lg:p-14">
           <div className="flex items-center gap-3 font-semibold">
             <LogoSVG fill="var(--color-brand)" className="size-8 shrink-0" />
-            Voyager Pro
+            Apexlane
             <div className="ml-auto">
               <ThemeToggle />
             </div>

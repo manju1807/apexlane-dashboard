@@ -20,48 +20,16 @@ export const viewport: Viewport = {
 
 // Site configuration
 export const siteConfig = {
-  url: 'https://voyagerpro.netlify.app/',
-  name: 'Voyager Pro',
-  title: 'Voyager Pro: Advanced Fleet Management & Logistics Dashboard',
+  // Netlify sets URL to the main address of the site, so a new address needs no change here.
+  url: process.env.URL ?? 'https://voyagerpro.netlify.app',
+  name: 'Apexlane',
+  title: 'Apexlane: Advanced Fleet Management & Logistics Dashboard',
   description:
     'Comprehensive fleet management solution offering real-time vehicle tracking, driver management, trip monitoring, and detailed analytics. Perfect for logistics operations and transportation businesses.',
   keywords:
     'fleet management, logistics dashboard, real-time tracking, vehicle management, driver tracking, trip monitoring, fuel management, maintenance tracking, route optimization, driver safety, fleet analytics, transportation management, logistics operations, fleet tracking software, driver performance metrics, vehicle maintenance, trip reporting, fleet efficiency, logistics automation, fleet safety',
   author: 'Manjunath R',
   category: 'Transportation & Logistics',
-  ogImage: 'opengraph-image.png',
-  icons: {
-    // Basic favicon
-    icon: [
-      { url: '/favicon.ico' },
-      { url: '/favicon-16x16.png', size: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', size: '32x32', type: 'image/png' },
-    ],
-    // Apple Touch Icons
-    apple: [
-      {
-        url: '/icons/apple-touch-icon.png',
-        size: '180x180',
-        type: 'image/png',
-      },
-      {
-        url: '/icons/android-chrome-192x192.png',
-        size: '192x192',
-        type: 'image/png',
-      },
-      {
-        url: '/icons/android-chrome-512x512.png',
-        size: '512x512',
-        type: 'image/png',
-      },
-    ],
-    // Web manifest
-    other: [{ rel: 'manifest', url: '/site.webmanifest' }],
-  },
-  languages: {
-    'en-US': '/en-US',
-    'es-ES': '/es-ES',
-  },
   twitterHandle: '',
   shortDescription:
     'Advanced fleet management dashboard for real-time tracking, driver management, and comprehensive logistics analytics.',
@@ -90,7 +58,7 @@ export const siteConfig = {
 // Construct metadata object from siteConfig
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: siteConfig.title,
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   keywords: siteConfig.keywords,
   openGraph: {
@@ -99,20 +67,11 @@ export const metadata: Metadata = {
     title: siteConfig.title,
     description: siteConfig.description,
     siteName: siteConfig.name,
-    images: [
-      {
-        url: `${siteConfig.url}${siteConfig.ogImage}`,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} - Advanced Fleet Management & Logistics Dashboard`,
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: siteConfig.title,
     description: siteConfig.shortDescription,
-    images: [`${siteConfig.url}${siteConfig.ogImage}`],
   },
   icons: {
     icon: [
@@ -127,30 +86,10 @@ export const metadata: Metadata = {
         type: 'image/png',
       },
     ],
-    other: [
-      {
-        rel: 'apple-touch-icon',
-        url: '/icons/apple-touch-icon.png',
-      },
-      {
-        rel: 'manifest',
-        url: '/site.webmanifest',
-      },
-      {
-        rel: 'android-chrome',
-        url: '/icons/android-chrome-192x192.png',
-        sizes: '192x192',
-      },
-      {
-        rel: 'android-chrome',
-        url: '/icons/android-chrome-512x512.png',
-        sizes: '512x512',
-      },
-    ],
   },
   alternates: {
-    languages: siteConfig.languages,
-    canonical: siteConfig.url,
+    // Each page points to itself.
+    canonical: './',
   },
   authors: [{ name: siteConfig.author }],
   robots: {
