@@ -6,6 +6,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ClientOnly } from '@/components/common/client-only';
 import { Avatar } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
 import type { LngLat } from '@/components/features/live-map/arc';
@@ -120,7 +121,7 @@ export function DriverCard({ driver, isSelected, onSelect }: DriverCardProps) {
           {battery}%
         </Fact>
         <Fact icon={Clock} label="Last update">
-          {formatDate(gps?.timestamp, 'HH:mm')}
+          <ClientOnly>{formatDate(gps?.timestamp, 'HH:mm')}</ClientOnly>
         </Fact>
         <Fact icon={Smartphone} label="Phone system">
           {gps?.os_version ?? 'Unknown'}

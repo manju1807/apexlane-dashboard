@@ -1,30 +1,8 @@
-'use client';
+import type { Metadata } from 'next';
+import { FuelMaintenanceReport } from './components/fuel-maintenance-report';
 
-import { ExpenseDetails } from '@/components/features/details/expense-details';
-import {
-  expenseColumns,
-  toExpenseExport,
-} from '@/components/views/reports/columns';
-import { ExpenseSummary } from '@/components/views/reports/expense-summary';
-import ReportPage from '@/components/views/reports/report-page';
-import { ReportsService } from '@/services/reports';
+export const metadata: Metadata = { title: 'Fuel & Maintenance' };
 
-const getRows = (start: Date, end: Date) =>
-  ReportsService.getExpenseData(start, end).sort((a, b) =>
-    (b.timestamp ?? '').localeCompare(a.timestamp ?? '')
-  );
-
-export default function FuelMaintenanceReport() {
-  return (
-    <ReportPage
-      title="Fuel & Maintenance"
-      description="Newest bills first"
-      getRows={getRows}
-      columns={expenseColumns}
-      renderSummary={(rows) => <ExpenseSummary rows={rows} />}
-      renderDetails={(expense) => <ExpenseDetails expense={expense} />}
-      toExportRow={toExpenseExport}
-      exportFileName="fuel_maintenance_report"
-    />
-  );
+export default function Page() {
+  return <FuelMaintenanceReport />;
 }
