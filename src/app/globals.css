@@ -215,23 +215,10 @@
   --radius-xl: calc(var(--radius) + 4px);
   --shadow-card: var(--card-shadow);
   --shadow-card-hover: var(--card-shadow-hover);
-  --animate-shine: shine var(--duration) infinite linear;
   --animate-draw: draw 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-progress-in: progress-in 900ms cubic-bezier(0.16, 1, 0.3, 1);
   --shadow-brand: 0 4px 12px hsl(var(--gradient-purple-start) / 0.25);
   --font-sans: var(--font-inter), system-ui, sans-serif;
-}
-
-@keyframes shine {
-  0% {
-    background-position: 0% 0%;
-  }
-  50% {
-    background-position: 100% 100%;
-  }
-  to {
-    background-position: 0% 0%;
-  }
 }
 
 @keyframes progress-in {

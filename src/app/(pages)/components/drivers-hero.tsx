@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { NumberTicker } from '@/components/magicui/number-ticker';
-import { ShineBorder } from '@/components/magicui/shine-border';
 import { Card } from '@/components/ui/card';
 import graphicsImg from '@/custom/assets/graphic-illustration-1.png';
 import type { DashboardStats } from '@/services';
@@ -19,10 +18,6 @@ export function DriversHero({ drivers }: DriversHeroProps) {
 
   return (
     <Card className="relative flex-row items-center justify-between gap-4 overflow-hidden border-transparent bg-linear-to-r from-brand from-45% to-brand-end p-5 text-brand-foreground sm:max-md:col-span-2 md:col-span-12 md:p-6 xl:col-span-5 xl:p-5 short:px-4 short:py-3">
-      <ShineBorder
-        borderWidth={2}
-        shineColor={['var(--color-primary-200)', 'var(--color-info-300)']}
-      />
       <div className="min-w-0">
         <h2 className="text-xl/7 font-semibold md:text-2xl/8 xl:text-xl/6.5">
           {drivers.onTrip} of {drivers.total} drivers are on the road
