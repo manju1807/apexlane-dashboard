@@ -1,15 +1,16 @@
 import Link from 'next/link';
 import { ClientOnly } from '@/components/common/client-only';
 import { Card } from '@/components/ui/card';
+import { DELAY_STRIPES, ROAD } from './road';
 import { TimelineRows } from './timeline-rows';
 
 const LEGEND = [
-  { label: 'On the road', mark: 'h-3 w-5 rounded-l-xs bg-info-500' },
+  { label: 'On the road', mark: `h-3 w-5 rounded-full ${ROAD}` },
   {
     label: 'Planned start',
     mark: 'size-3 rounded-full border-3 border-info-500',
   },
-  { label: 'Delay', mark: 'w-5 border-t-3 border-dotted border-warning-500' },
+  { label: 'Delay', mark: `h-3 w-5 rounded-xs ${DELAY_STRIPES}` },
 ];
 
 export function TripTimeline({ total }: { total: number }) {
@@ -25,7 +26,7 @@ export function TripTimeline({ total }: { total: number }) {
         </Link>
       </div>
       <p className="mb-2 text-[13px] text-muted-foreground short:hidden">
-        Most delayed first
+        Departure times, most delayed first
       </p>
       <ClientOnly>
         <TimelineRows />
