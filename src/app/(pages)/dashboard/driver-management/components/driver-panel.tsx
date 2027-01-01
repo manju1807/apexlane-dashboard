@@ -1,19 +1,19 @@
 // Types
 
-import { EnhancedDriver } from '@/types';
+import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Car, MapPin, Shield, LineChart, Activity } from 'lucide-react';
+import type { EnhancedDriver } from '@/types';
+import { getInitials } from '@/utils/getInitials';
+import { getStatusColor } from '@/utils/getStatusColor';
+import { Activity, Car, LineChart, MapPin, Shield } from 'lucide-react';
 import {
-  ResponsiveContainer,
   CartesianGrid,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
-  Line,
 } from 'recharts';
-import { getInitials } from '@/utils/getInitials';
-import { Badge } from '@/components/ui/badge';
-import { getStatusColor } from '@/utils/getStatusColor';
 
 interface DriverDetailsPanelProps {
   selectedDriver?: EnhancedDriver | null;
@@ -64,7 +64,9 @@ const DriverDetailsPanel: React.FC<DriverDetailsPanelProps> = ({
           </div>
           <div className="space-y-1">
             <div className="text-2xl font-semibold text-primary-500">
-              {selectedDriver.metrics.tripMetrics.onTimeRate}%
+              {selectedDriver.metrics.tripMetrics.onTimeRate === null
+                ? 'N/A'
+                : `${selectedDriver.metrics.tripMetrics.onTimeRate}%`}
             </div>
             <div className="text-xs text-muted-foreground">On-Time Rate</div>
           </div>
@@ -89,7 +91,7 @@ const DriverDetailsPanel: React.FC<DriverDetailsPanelProps> = ({
               <span className="text-sm">Current Vehicle</span>
             </div>
             <span className="text-sm font-medium">
-              {selectedDriver.currentVehicle?.id || 'Unassigned'}
+              {selectedDriver.currentVehicle?.vehicle_number || 'Unassigned'}
             </span>
           </div>
           <div className="flex items-center justify-between">
@@ -147,8 +149,8 @@ const DriverDetailsPanel: React.FC<DriverDetailsPanelProps> = ({
               No recent activity found!
             </p>
           ) : (
-            selectedDriver.recentActivity.slice(0, 4).map((activity, index) => (
-              <div key={index} className="flex items-start gap-3">
+            selectedDriver.recentActivity.slice(0, 4).map((activity) => (
+              <div key={activity.id} className="flex items-start gap-3">
                 <Activity className="h-4 w-4 text-primary-500 mt-1" />
                 <div>
                   <p className="text-sm">{activity.description}</p>

@@ -1,12 +1,12 @@
 'use client';
 
-import React from 'react';
-import dynamic from 'next/dynamic';
-import { Card, CardHeader, CardContent, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
-import { Truck } from 'lucide-react';
-import type { ApexOptions } from 'apexcharts';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDashboard } from '@/hooks/useDashboard';
+import { cn } from '@/lib/utils';
+import type { ApexOptions } from 'apexcharts';
+import { Truck } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import React from 'react';
 
 const ReactApexcharts = dynamic(() => import('react-apexcharts'), {
   ssr: false,
@@ -96,13 +96,12 @@ const FleetStatsCard = () => {
 
   React.useEffect(() => {
     setIsDarkMode(document.documentElement.classList.contains('dark'));
-    console.log(`the values: ${JSON.stringify(metrics.vehicles)}`);
     const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
+      for (const mutation of mutations) {
         if (mutation.attributeName === 'class') {
           setIsDarkMode(document.documentElement.classList.contains('dark'));
         }
-      });
+      }
     });
 
     observer.observe(document.documentElement, {
@@ -167,12 +166,9 @@ const FleetStatsCard = () => {
               <span className="text-4xl font-semibold">
                 {metrics.vehicles.maintenance}
               </span>
-              <span className="bg-green-600/20 text-green-500 px-2 py-1 rounded text-xs font-medium">
-                +4.2%
-              </span>
             </div>
             <p className="text-muted-foreground text-xs mt-1">
-              You informed of this week compared to last week
+              Services done in the last 7 days
             </p>
           </div>
           <div className="md:col-span-3 h-[200px] -mx-4">
@@ -186,9 +182,9 @@ const FleetStatsCard = () => {
           </div>
         </div>
         <div className="grid grid-cols-3 gap-4 mt-4 p-4 border border-gray-200 dark:border-gray-600 rounded-md">
-          {stats.map((stat, index) => (
-            <div key={index}>
-              <div className="flex items-center gap-2">
+          {stats.map((stat) => (
+            <div key={stat.title}>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
                 <div className={cn('p-1.5 rounded', stat.color)}>
                   {stat.icon}
                 </div>

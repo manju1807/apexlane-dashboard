@@ -1,16 +1,16 @@
 // MainLayout.tsx
 'use client';
+import { Button } from '@/components/ui/button';
+import type { MainLayoutProps } from '@/types/';
+import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
 import React, { type ReactNode, useState } from 'react';
 import {
+  type FallbackProps,
   ErrorBoundary as ReactErrorBoundary,
-  FallbackProps,
 } from 'react-error-boundary';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { ScrollArea } from '../ui/scroll-area';
 import Navbar from './navbar/navbar';
 import DesktopSidebar from './sidebar/desktop-sidebar';
-import { MainLayoutProps } from '@/types/';
-import { ScrollArea } from '../ui/scroll-area';
 
 const DefaultErrorFallback: React.FC<FallbackProps> = ({
   error,
@@ -43,7 +43,9 @@ const DefaultErrorFallback: React.FC<FallbackProps> = ({
         <Button
           variant="outline"
           className="w-full flex items-center justify-center space-x-2"
-          onClick={() => (window.location.href = '/')}
+          onClick={() => {
+            window.location.href = '/';
+          }}
         >
           <Home className="h-4 w-4" />
           <span>Return Home</span>
@@ -135,7 +137,7 @@ const MainLayout = ({
             </div>
             <div
               className={`
-                  flex flex-col flex-1 transition-all
+                  flex flex-col flex-1 min-w-0 transition-all
                   duration-300 max-w-[100dvw] md:max-w-[86rem] overflow-y-auto md:overflow-clip mx-auto py-2
                   `}
             >

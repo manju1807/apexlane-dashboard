@@ -1,11 +1,11 @@
 'use client';
 
-import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useDashboard } from '@/hooks/useDashboard';
+import type { ApexOptions } from 'apexcharts';
 import { Clock, Hourglass, Loader2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { ApexOptions } from 'apexcharts';
-import { useDashboard } from '@/hooks/useDashboard';
+import React from 'react';
 
 const ReactApexcharts = dynamic(() => import('react-apexcharts'), {
   ssr: false,
@@ -136,7 +136,7 @@ export default function TripsTracker() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 md:grid-cols-12 gap-2 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-8">
           <div className="col-span-1 md:col-span-5">
             <h2 className="text-2xl md:text-4xl font-semibold mb-2">
               {stats.trips.total}
@@ -145,8 +145,8 @@ export default function TripsTracker() {
               Total Trips
             </p>
             <div className="space-y-3 md:space-y-6">
-              {data.map((item, index) => (
-                <div key={index} className="flex items-center">
+              {data.map((item) => (
+                <div key={item.title} className="flex items-center">
                   <div
                     className="mr-3 md:mr-4 flex h-8 md:h-12 w-8 md:w-12 items-center justify-center rounded-lg"
                     style={{
@@ -167,7 +167,7 @@ export default function TripsTracker() {
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-center col-span-2 md:col-span-7">
+          <div className="self-center min-w-0 md:col-span-7">
             <ReactApexcharts
               type="radialBar"
               height={isMobile ? 200 : 325}

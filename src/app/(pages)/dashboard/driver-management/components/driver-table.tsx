@@ -1,27 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  useReactTable,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  flexRender,
-  ColumnFiltersState,
-  RowSelectionState,
-  SortingState,
-  VisibilityState,
-} from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuTrigger,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -37,34 +25,38 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Card, CardContent } from '@/components/ui/card';
-import { Filter, Search, RefreshCw, UserPlus } from 'lucide-react';
-import { EnhancedDriver, DriverStatus } from '@/types';
-import { columns } from './columns-def';
-import { exportTableData } from '@/utils/tableExport';
+import type { DriverStatus, EnhancedDriver } from '@/types';
 import { getTodayDate } from '@/utils/getTodayDate';
+import { exportTableData } from '@/utils/tableExport';
+import {
+  type ColumnFiltersState,
+  type RowSelectionState,
+  type SortingState,
+  type VisibilityState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+} from '@tanstack/react-table';
+import { Filter, RefreshCw, Search } from 'lucide-react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
+import { columns } from './columns-def';
 
 interface DriverTableProps {
   data: EnhancedDriver[];
   onDriverSelect: (driverId: number) => void;
-  statusFilters?: DriverStatus[];
-  searchTerm?: string;
 }
 
-const STATUS_OPTIONS: DriverStatus[] = [
-  'on-trip',
-  'available',
-  'offline',
-  'active',
-];
+const STATUS_OPTIONS: DriverStatus[] = ['on-trip', 'available', 'offline'];
 
 export const DriverTableContainer: React.FC<DriverTableProps> = ({
   data,
   onDriverSelect,
-  statusFilters = [],
-  searchTerm: initialSearchTerm = '',
 }) => {
-  const [localSearchTerm, setLocalSearchTerm] = useState(initialSearchTerm);
+  const [localSearchTerm, setLocalSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<DriverStatus | null>(
     null
   );
@@ -99,19 +91,6 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
   });
 
   useEffect(() => {
-    if (statusFilters.length > 0) {
-      setColumnFilters((prev) => {
-        const newFilters = prev.filter((filter) => filter.id !== 'status');
-        return [...newFilters, { id: 'status', value: statusFilters }];
-      });
-    } else {
-      setColumnFilters((prev) =>
-        prev.filter((filter) => filter.id !== 'status')
-      );
-    }
-  }, [statusFilters]);
-
-  useEffect(() => {
     if (localSearchTerm) {
       setColumnFilters((prev) => {
         const newFilters = prev.filter((filter) => filter.id !== 'fullname');
@@ -135,7 +114,7 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
       <CardContent className="p-6">
         <div className="space-y-4">
           {/* Table Controls */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div className="flex flex-col md:flex-row md:flex-wrap justify-between items-start md:items-center gap-4">
             {/* Search and Filters */}
             <div className="flex flex-col md:flex-row items-start md:items-center gap-4 w-full md:w-auto">
               <div className="relative w-full md:w-auto">
@@ -161,7 +140,10 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
                   {STATUS_OPTIONS.map((status) => (
                     <DropdownMenuItem
                       key={status}
-                      onClick={() => setSelectedStatus(status)}
+                      onClick={() => {
+                        setSelectedStatus(status);
+                        table.getColumn('status')?.setFilterValue([status]);
+                      }}
                       className={
                         selectedStatus === status
                           ? 'font-semibold text-destructive-foreground bg-[hsl(var(--gradient-purple-start))] hover:bg-[hsl(var(--gradient-purple-end))] shadow-xl'
@@ -233,10 +215,6 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
               >
                 Export
               </Button>
-              <Button className="w-full md:w-auto bg-[hsl(var(--gradient-purple-start))] hover:bg-[hsl(var(--gradient-purple-end))] text-destructive-foreground shadow-md">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add Driver
-              </Button>
             </div>
           </div>
 
@@ -249,8 +227,9 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => (
                         <TableHead key={header.id}>
-                          {header.isPlaceholder ? null : (
-                            <div
+                          {header.column.getCanSort() ? (
+                            <button
+                              type="button"
                               className="flex items-left cursor-pointer p-0 hover:bg-secondary/50 transition-colors text-nowrap"
                               onClick={header.column.getToggleSortingHandler()}
                             >
@@ -258,7 +237,12 @@ export const DriverTableContainer: React.FC<DriverTableProps> = ({
                                 header.column.columnDef.header,
                                 header.getContext()
                               )}
-                            </div>
+                            </button>
+                          ) : (
+                            flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )
                           )}
                         </TableHead>
                       ))}

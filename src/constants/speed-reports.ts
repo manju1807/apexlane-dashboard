@@ -1,6 +1,7 @@
 import type { SpeedReport } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const SpeedReportsMock: SpeedReport[] = [
+export const SpeedReportsMock: SpeedReport[] = shiftMockDates<SpeedReport>([
   {
     id: 1,
     trip: 7, // Anjali Deshmukh - Mini Bus in Educational Zone
@@ -101,7 +102,7 @@ export const SpeedReportsMock: SpeedReport[] = [
     latitude: 17.626,
     longitude: 78.481,
   },
-];
+]);
 
 /* Speed Report Distribution:
 Total Reports: 10

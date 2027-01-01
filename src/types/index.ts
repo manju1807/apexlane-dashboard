@@ -128,7 +128,7 @@ export interface DriverPerformanceMetrics {
   tripMetrics: {
     totalTrips: number;
     completedTrips: number;
-    onTimeRate: number;
+    onTimeRate: number | null;
     totalDistance: number;
     averageTripsPerDay: number;
   };
@@ -240,7 +240,7 @@ export interface ActivityEvent {
 }
 
 // UI Components and Error Handling
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export interface ErrorBoundaryState {
   hasError: boolean;

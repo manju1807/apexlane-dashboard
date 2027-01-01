@@ -1,6 +1,7 @@
 import type { GpsData } from '@/types';
+import { shiftMockDates } from '@/utils/shiftMockDates';
 
-export const GpsDataMock: GpsData[] = [
+export const GpsDataMock: GpsData[] = shiftMockDates<GpsData>([
   {
     id: 1,
     driver: 1,
@@ -133,7 +134,7 @@ export const GpsDataMock: GpsData[] = [
     battery_level: 32, // Low battery
     signal_strength: 2, // Poor signal
   },
-];
+]);
 
 /* GPS Data Distribution:
 Status Overview:

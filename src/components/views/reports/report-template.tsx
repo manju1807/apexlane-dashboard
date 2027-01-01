@@ -1,37 +1,37 @@
 'use client';
 
-import React from 'react';
-import {
-  ColumnDef,
-  PaginationState,
-  RowSelectionState,
-  SortingState,
-} from '@tanstack/react-table';
-import { CalendarIcon } from 'lucide-react';
-import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import {
-  format,
-  subDays,
-  startOfDay,
-  endOfDay,
-  subWeeks,
-  subMonths,
-} from 'date-fns';
-import DataTable from './components/data-table';
 import { exportTableData } from '@/utils/tableExport';
+import type {
+  ColumnDef,
+  PaginationState,
+  RowSelectionState,
+  SortingState,
+} from '@tanstack/react-table';
+import {
+  endOfDay,
+  format,
+  startOfDay,
+  subDays,
+  subMonths,
+  subWeeks,
+} from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
+import React from 'react';
+import DataTable from './components/data-table';
 
 interface TableSection<T> {
   title: string;
   data: T[];
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T>[];
 }
 
 interface ReportTemplateProps<T> {
@@ -42,7 +42,7 @@ interface ReportTemplateProps<T> {
   initialStartDate?: Date;
   initialEndDate?: Date;
   exportFileName?: string; // New prop for custom export filename
-  transformExportData?: (data: T[]) => any[]; // New prop for data transformation before export
+  transformExportData?: (data: T[]) => object[]; // New prop for data transformation before export
 }
 
 type QuickFilterOption =
@@ -52,7 +52,7 @@ type QuickFilterOption =
   | 'Last Month'
   | 'Custom';
 
-export default function ReportTemplate<T>({
+export default function ReportTemplate<T extends object>({
   title,
   sections,
   showCheckbox = true,
@@ -144,25 +144,22 @@ export default function ReportTemplate<T>({
       .map(Number);
 
     // Get data from all sections
-    let dataToExport: any[] = [];
+    let selectedData: T[];
 
     if (selectedIndices.length > 0) {
       // Export only selected rows
-      sections.forEach((section) => {
-        const sectionSelectedData = selectedIndices
-          .map((index) => section.data[index])
-          .filter(Boolean); // Remove any undefined entries
-        dataToExport = [...dataToExport, ...sectionSelectedData];
-      });
+      selectedData = sections.flatMap((section) =>
+        selectedIndices.map((index) => section.data[index]).filter(Boolean)
+      );
     } else {
       // Export all data when nothing is selected
-      dataToExport = sections.flatMap((section) => section.data);
+      selectedData = sections.flatMap((section) => section.data);
     }
 
     // Apply transformation if provided
-    if (transformExportData) {
-      dataToExport = transformExportData(dataToExport);
-    }
+    const dataToExport: object[] = transformExportData
+      ? transformExportData(selectedData)
+      : selectedData;
 
     // Generate filename with date range
     const dateRangeStr =
@@ -187,10 +184,10 @@ export default function ReportTemplate<T>({
     <Card className="w-full">
       <CardHeader className="border-b border-border space-y-6">
         <h2 className="text-lg">{title}</h2>
-        <div className="flex flex-col md:flex-row justify-between space-y-4 md:space-y-0 md:items-end">
-          <div className="flex flex-col md:flex-row items-start md:items-end gap-4">
+        <div className="flex flex-col 2xl:flex-row justify-between gap-4 2xl:items-end">
+          <div className="flex flex-col md:flex-row md:flex-wrap items-start md:items-end gap-4">
             <div className="space-y-1 flex flex-col w-full md:w-auto">
-              <label className="text-sm">Filter Start Date</label>
+              <span className="text-sm">Filter Start Date</span>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -220,7 +217,7 @@ export default function ReportTemplate<T>({
               </Popover>
             </div>
             <div className="space-y-1 flex flex-col w-full md:w-auto">
-              <label className="text-sm">Filter End Date</label>
+              <span className="text-sm">Filter End Date</span>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button

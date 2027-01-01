@@ -1,21 +1,24 @@
-import { EnhancedDriver, DriverStatus } from '@/types';
-import { getStatusColor } from '@/utils/getStatusColor';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ColumnDef } from '@tanstack/react-table';
-import { ChevronUp, ChevronDown, MapPin, MoreVertical } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import type { DriverStatus, EnhancedDriver } from '@/types';
+import { getStatusColor } from '@/utils/getStatusColor';
+import type { ColumnDef } from '@tanstack/react-table';
+import { ChevronDown, ChevronUp, MapPin, MoreVertical } from 'lucide-react';
 
 const getSafetyScoreColor = (value: number): string => {
-  if (value >= 90) return 'text-success-600';
-  if (value >= 70) return 'text-warning-600';
+  if (value >= 90) {
+    return 'text-success-600';
+  }
+  if (value >= 70) {
+    return 'text-warning-600';
+  }
   return 'text-destructive-600';
 };
 
@@ -117,12 +120,15 @@ export const columns: ColumnDef<EnhancedDriver>[] = [
       </Badge>
     ),
     filterFn: (row, columnId, filterValue: DriverStatus[]) => {
-      if (!filterValue.length) return true;
+      if (!filterValue.length) {
+        return true;
+      }
       return filterValue.includes(row.getValue(columnId));
     },
   },
   {
-    accessorKey: 'currentVehicle.id',
+    id: 'currentVehicle',
+    accessorFn: (driver) => driver.currentVehicle?.vehicle_number,
     header: ({ column }) => {
       const sorted = column.getIsSorted();
       return (
@@ -138,9 +144,9 @@ export const columns: ColumnDef<EnhancedDriver>[] = [
       );
     },
     cell: ({ row }) => {
-      const vehicleId = row.getValue('currentVehicle.id');
-      return vehicleId ? (
-        <span className="font-medium">vehicleId</span>
+      const vehicleNumber = row.getValue<string>('currentVehicle');
+      return vehicleNumber ? (
+        <span className="font-medium">{vehicleNumber}</span>
       ) : (
         <span className="text-muted-foreground">Unassigned</span>
       );
@@ -238,11 +244,6 @@ export const columns: ColumnDef<EnhancedDriver>[] = [
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem>View Details</DropdownMenuItem>
-          <DropdownMenuItem>Edit Driver</DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive-600">
-            Deactivate
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     ),

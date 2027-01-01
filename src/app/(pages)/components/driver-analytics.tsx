@@ -1,8 +1,8 @@
-import React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import graphicsImg from '@/custom/assets/graphic-illustration-1.png';
-import Image from 'next/image';
 import { useDashboard } from '@/hooks/useDashboard';
+import Image from 'next/image';
+import React from 'react';
 
 export default function DriverAnalysisCard() {
   const stats = useDashboard();
@@ -20,11 +20,11 @@ export default function DriverAnalysisCard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
               { count: stats.drivers.available, label: 'Available' },
-              { count: stats.drivers.offline, label: 'Offline Drivers' },
-              { count: stats.drivers.onTrip, label: 'On-Trip Drivers' },
-              { count: stats.drivers.total, label: 'Total Drivers' },
-            ].map(({ count, label }, idx) => (
-              <div key={idx} className="flex items-center space-x-3">
+              { count: stats.drivers.offline, label: 'Offline' },
+              { count: stats.drivers.onTrip, label: 'On Trip' },
+              { count: stats.drivers.total, label: 'Total' },
+            ].map(({ count, label }) => (
+              <div key={label} className="flex items-center space-x-3">
                 <div className="flex items-center justify-center bg-primary/10 rounded-md font-medium h-8 w-12">
                   {count}
                 </div>

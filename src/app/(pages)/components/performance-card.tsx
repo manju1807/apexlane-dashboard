@@ -1,7 +1,7 @@
-import React from 'react';
-import { Clock, User2 } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDashboard } from '@/hooks/useDashboard';
+import { Clock, User2 } from 'lucide-react';
+import React from 'react';
 
 const PerformanceCard = () => {
   const stats = useDashboard();
@@ -30,7 +30,7 @@ const PerformanceCard = () => {
               <span className="text-2xl font-semibold">
                 {stats.trips.inProgress}
               </span>
-              <span className="text-xs text-gray-400 ml-1">delayed</span>
+              <span className="text-xs text-gray-400 ml-1">in progress</span>
             </div>
           </div>
 
