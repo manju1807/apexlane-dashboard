@@ -1,7 +1,8 @@
 {
-  "name": "trip-planner",
+  "name": "apexlane",
   "version": "0.1.0",
   "private": true,
+  "description": "A complex fleet management dashboard UI built on mock data with Next.js, TypeScript, Tailwind CSS and shadcn/ui.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

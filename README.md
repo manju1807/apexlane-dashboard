@@ -1,149 +1,109 @@
-# 🚚 Apexlane - Advanced Fleet Management & Logistics Dashboard
+# Apexlane: a complex dashboard UI built on mock data
 
-**Apexlane** is a comprehensive fleet management solution that offers real-time vehicle tracking, driver management, trip monitoring, and detailed analytics. Built for logistics operations and transportation businesses, it provides powerful tools for efficient fleet operations management.
+Apexlane is a fleet management dashboard made with Next.js, TypeScript, Tailwind CSS and shadcn/ui. It has **no backend**. The repo shows how to design and develop a complex, realistic dashboard from mock data alone, so the interface can be finished before an API exists.
 
-## 🚀 Key Features
+**[Live demo](https://voyagerpro.netlify.app/)** · [How the mock data works](#how-the-mock-data-works) · [Run it](#run-it) · [Connect a real API](#connect-a-real-api)
 
-- 🗺️ Live vehicle tracking and route monitoring
-- 👨‍✈️ Driver performance and safety analytics
-- 🚛 Vehicle maintenance and fuel management
-- 📝 Comprehensive trip planning and tracking
-- 🔔 Real-time alerts and notifications
-- 📊 Detailed reporting and analytics
-- ✅ Driver safety and compliance monitoring
-- 🔧 Vehicle health and status tracking
+![Apexlane dashboard in light theme](src/app/opengraph-image.png)
 
-## 🛠️ Built With
+## What you can learn from it
 
-- ⚡ **Next.js** - React framework for production
-- ⚛️ **React** - JavaScript library for user interfaces
-- 📘 **TypeScript** - Type-safe JavaScript
-- 🎨 **Tailwind CSS** - Utility-first CSS framework
-- 🎭 **shadcn/ui** - Unstyled, accessible components
-- 🖼️ **Lucide React** - Modern icon pack
-- 📊 **Recharts** - Data visualization library
-- 🌙 **next-themes** - Theme management
-- 🗂️ **TanStack Table** - Sorting, filtering and paging for tables
-- ✨ **anime.js** and **Magic UI** - Motion
-- 📱 **Responsive Design** - Mobile-first approach
+- **Mock data that behaves like real data.** Drivers, vehicles, routes, trips and reports point to each other by id, so every page tells the same story.
+- **Dates that never get old.** The mock dates move forward with the calendar, so there are always recent trips, late departures and licences about to expire.
+- **A service layer between data and UI.** It joins the mock rows and works out statuses, delays and totals, so most components only show finished rows.
+- **Static pages with live parts.** Every page is prerendered, and only what depends on the visitor's date and time zone waits for the browser.
+- **The hard parts of a dashboard.** Tables with search, sorting, filters and paging, charts, a street map, detail dialogs, Excel export, dark theme and small screens.
 
-## 👥 Target Audience
+## Screenshots
 
-- 🏢 Fleet Managers
-- 📦 Logistics Coordinators
-- 🚛 Transportation Companies
-- 📋 Operations Managers
-- 🔧 Field Service Managers
+| Home, dark theme                                                                         | Live Maps                                                                           |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| ![Home page in dark theme with trips, routes and fleet costs](docs/images/home-dark.png) | ![Street map of Hyderabad with drivers and their routes](docs/images/live-maps.png) |
 
-## 🏃‍♂️ Running the Project
+![Drivers page with a driver profile, licence states and a table](docs/images/drivers.png)
 
-To run Apexlane locally, follow these steps:
+## Pages
 
-1. 📥 Clone the repository:
+| Page                                           | What it shows                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Home                                           | Drivers on the road, late trips, a route diagram, a departure timeline and service costs |
+| Live Maps                                      | Each driver's last position on a street map, with phone battery and signal               |
+| Active Routes                                  | Speed on each route against its limit                                                    |
+| Drivers                                        | Licence states, safety and on-time scores, recent activity                               |
+| Vehicles                                       | Insurance and pollution papers on a 12 month scale                                       |
+| Trips                                          | Planned, actual and arrival times, with delays                                           |
+| Trip Activity, Trip Alerts, Fuel & Maintenance | Reports by date range, with charts and Excel export                                      |
+| Sign in                                        | A demo screen with a pixel gradient that reacts to the pointer                           |
+
+## How the mock data works
+
+```text
+src/constants/   mock rows: drivers, vehicles, routes, trips, GPS, fuel, maintenance, alerts
+      │          shiftMockDates() moves every date close to today
+      ▼
+src/services/    joins the rows by id and works out statuses, delays and totals
+      ▼
+src/app/         pages and components show the finished rows
+```
+
+**1. Write rows the way an API would return them.** They are typed, they use ids to point to each other, and some of them have problems on purpose: a low battery, a late departure, an expired licence.
+
+**2. Keep the dates fresh.** The rows were written for one day in 2024. [`shiftMockDates`](src/utils/shiftMockDates.ts) moves them so that day is always yesterday:
+
+```ts
+export const TripsMock: Trip[] = shiftMockDates<Trip>([
+  {
+    id: 1,
+    driver: 1,
+    vehicle: 1,
+    route: 4,
+    scheduled_start_time: '2024-11-30T08:00:00Z',
+    // ...
+  },
+]);
+```
+
+**3. Put the logic in services.** [`src/services`](src/services) joins a trip to its driver, vehicle and route. The map page and the driver portraits are exceptions: they read the mock files directly.
+
+**4. Let the browser print the dates.** A prerendered page does not know the visitor's day or time zone. [`ClientOnly`](src/components/common/client-only.tsx) wraps those values, and everything around them stays static.
+
+## Run it
+
+You need Node.js 24. There are no environment variables to set.
 
 ```bash
 git clone https://github.com/manju1807/trip-management-app.git
 cd trip-management-app
-```
-
-2.📦 Set up environment variables:
-
-Create a `.env.local` file in the root directory:
-
-```env
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-# Add other required environment variables
-```
-
-3.📦 Install dependencies:
-
-```bash
 npm install
-# or
-yarn install
-# or
-pnpm install
-```
-
-4.🚀 Start the development server:
-
-```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-5.🌐 Open [http://localhost:3000](http://localhost:3000) in your browser
+Open [http://localhost:3000](http://localhost:3000).
 
-## 💡 Core Functionality
+| Command              | What it does                |
+| -------------------- | --------------------------- |
+| `npm run build`      | Production build            |
+| `npm test`           | Unit tests                  |
+| `npm run lint`       | Biome lint and format check |
+| `npm run type-check` | TypeScript check            |
 
-### 1. Real-Time Tracking
+## Connect a real API
 
-- Live GPS tracking of vehicles
-- Route visualization and optimization
-- Geofencing capabilities
+1. Make the functions in `src/services` fetch from your API and return the same row types.
+2. Load the data before the pages use it, in a server component or with a data fetching library. The functions are synchronous today.
+3. Remove `shiftMockDates`, since real dates are already current.
+4. Choose how fresh each page must be, for example with `revalidate` in Next.js.
 
-### 2. Driver Management
+## Built with
 
-- Performance metrics
-- Safety scoring
-- License and compliance tracking
-- Real-time status monitoring
+[Next.js 16](https://nextjs.org) (App Router), [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com), [TanStack Table](https://tanstack.com/table), [MapLibre GL](https://maplibre.org) with [mapcn](https://www.mapcn.dev), [anime.js](https://animejs.com), [Magic UI](https://magicui.design), [ExcelJS](https://github.com/exceljs/exceljs), [Lucide](https://lucide.dev) and [Biome](https://biomejs.dev).
 
-### 3. Vehicle Management
+## What is not real
 
-- Maintenance scheduling
-- Fuel consumption tracking
-- Vehicle health monitoring
-- Service history
+- All people, vehicles and trips are made up.
+- Signing in and out is a demo. It only sets a cookie and protects nothing.
+- Positions on the map do not update. They are the last positions in the mock data.
 
-### 4. Trip Management
+## License
 
-- Route planning
-- Schedule optimization
-- Real-time progress tracking
-- Delivery confirmation
-
-### 5. Analytics & Reporting
-
-- Customizable dashboards
-- Performance metrics
-- Cost analysis
-- Efficiency reports
-
-## 🎨 UI/UX Features
-
-- 🌓 Light/Dark theme support
-- 📱 Responsive design
-- 🌐 Multi-language support (en-US, es-ES)
-- ♿ Accessibility-focused interface
-- 📊 Interactive data visualizations
-
-## 📦 Deployment
-
-The application is deployed on Netlify and can be accessed at:
-[https://voyagerpro.netlify.app/](https://voyagerpro.netlify.app/)
-
-## 🔐 Security
-
-- Secure authentication system
-- Role-based access control
-- Data encryption
-- Regular security updates
-
-## 📱 Mobile Responsiveness
-
-The dashboard is fully responsive and optimized for:
-
-- 💻 Desktop workstations
-- 💻 Laptops
-- 📱 Tablets
-- 📱 Mobile devices
-
----
-
-Created with ❤️ by Manjunath R
-
-For support or inquiries, please contact us through our [support portal](https://voyagerpro.netlify.app/support).
+[MIT](LICENSE). Made by [Manjunath R](https://github.com/manju1807).

@@ -25,14 +25,14 @@ export const siteConfig = {
   name: 'Apexlane',
   title: 'Apexlane: Advanced Fleet Management & Logistics Dashboard',
   description:
-    'Comprehensive fleet management solution offering real-time vehicle tracking, driver management, trip monitoring, and detailed analytics. Perfect for logistics operations and transportation businesses.',
+    'A demo fleet management dashboard built on mock data with Next.js, TypeScript, Tailwind CSS and shadcn/ui. Maps, trips, drivers, vehicles and reports, with no backend.',
   keywords:
-    'fleet management, logistics dashboard, real-time tracking, vehicle management, driver tracking, trip monitoring, fuel management, maintenance tracking, route optimization, driver safety, fleet analytics, transportation management, logistics operations, fleet tracking software, driver performance metrics, vehicle maintenance, trip reporting, fleet efficiency, logistics automation, fleet safety',
+    'dashboard ui, mock data, next.js dashboard, shadcn dashboard, tailwind dashboard, admin dashboard, fleet management, logistics dashboard, real-time tracking, vehicle management, driver tracking, trip monitoring, fuel management, maintenance tracking, route optimization, driver safety, fleet analytics, transportation management, logistics operations, fleet tracking software, driver performance metrics, vehicle maintenance, trip reporting, fleet efficiency, logistics automation, fleet safety',
   author: 'Manjunath R',
   category: 'Transportation & Logistics',
   twitterHandle: '',
   shortDescription:
-    'Advanced fleet management dashboard for real-time tracking, driver management, and comprehensive logistics analytics.',
+    'A demo fleet management dashboard built on mock data with Next.js, Tailwind CSS and shadcn/ui.',
   features: [
     'Live vehicle tracking and route monitoring',
     'Driver performance and safety analytics',
