@@ -71,14 +71,14 @@
   --destructive-foreground: 0 0% 98%;
   --border: 232 19% 33%;
   --input: 232 19% 36%;
-  --ring: 245 80% 82%;
+  --ring: 245 55% 82%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
-  --gradient-purple-start: 245 60% 63%;
-  --gradient-purple-end: 245 40% 50%;
+  --gradient-purple-start: 245 40% 59%;
+  --gradient-purple-end: 245 30% 46%;
   --card-shadow: 0 2px 6px rgb(15 20 34 / 0.3);
   --card-shadow-hover: 0 8px 24px rgb(15 20 34 / 0.45);
 }
