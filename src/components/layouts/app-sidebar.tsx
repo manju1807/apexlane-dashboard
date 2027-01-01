@@ -1,11 +1,14 @@
 'use client';
 
+import { LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
+import { signOut } from '@/app/sign-in/actions';
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -18,9 +21,21 @@ import {
 } from '@/components/ui/sidebar';
 import { MENU_STRUCTURE } from '@/constants/sidebar/sidebar';
 import LogoSVG from '@/custom/svgs/logo-svg';
+import { cn } from '@/lib/utils';
 
 // Narrower screens start with an icon menu, which leaves room for two columns.
 const WIDE_SCREEN = '(width >= 80rem)';
+
+const MENU_BUTTON =
+  'h-10 gap-3 px-3 whitespace-nowrap transition-colors group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2.5! [&>svg]:size-5 short:h-9';
+
+// Browsers cannot animate one gradient into another, so the strong one fades in on top.
+const LOG_OUT_BUTTON = cn(
+  'tone-destructive relative isolate justify-center bg-linear-to-r from-(--tone-soft) to-[color-mix(in_srgb,var(--tone-soft)_55%,var(--color-card))] font-medium text-(--tone-ink)',
+  'before:absolute before:inset-0 before:-z-10 before:bg-linear-to-r before:from-destructive-900 before:to-destructive-600 before:opacity-0 before:transition-opacity before:duration-300 before:ease-out hover:before:opacity-100 focus-visible:before:opacity-100',
+  'transition-[color,box-shadow] duration-300 ease-out hover:text-white hover:shadow-[0_4px_12px_rgb(191_57_61/0.3)] focus-visible:text-white active:text-white',
+  '[&>svg]:transition-transform [&>svg]:duration-300 hover:[&>svg]:translate-x-0.5'
+);
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -78,7 +93,10 @@ export function AppSidebar() {
                           asChild
                           isActive={isActive}
                           tooltip={label}
-                          className="h-10 gap-3 px-3 whitespace-nowrap transition-colors group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2.5! data-[active=true]:bg-linear-to-r data-[active=true]:from-brand data-[active=true]:to-brand-end data-[active=true]:text-brand-foreground data-[active=true]:shadow-brand data-[active=true]:hover:text-brand-foreground [&>svg]:size-5 short:h-9"
+                          className={cn(
+                            MENU_BUTTON,
+                            'data-[active=true]:bg-linear-to-r data-[active=true]:from-brand data-[active=true]:to-brand-end data-[active=true]:text-brand-foreground data-[active=true]:shadow-brand data-[active=true]:hover:text-brand-foreground'
+                          )}
                         >
                           <Link
                             href={href}
@@ -98,6 +116,20 @@ export function AppSidebar() {
           ))}
         </nav>
       </SidebarContent>
+      <SidebarFooter className="border-t p-3 short:py-2">
+        <form action={signOut}>
+          <SidebarMenuButton
+            type="submit"
+            tooltip="Log out"
+            className={cn(MENU_BUTTON, LOG_OUT_BUTTON)}
+          >
+            <LogOut />
+            <span className="group-data-[collapsible=icon]:sr-only">
+              Log out
+            </span>
+          </SidebarMenuButton>
+        </form>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
