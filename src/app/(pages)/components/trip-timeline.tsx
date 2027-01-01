@@ -19,7 +19,7 @@ export function TripTimeline({ total }: { total: number }) {
         <h2 className="font-semibold">On the road now</h2>
         <Link
           href="/dashboard/trips-management"
-          className="rounded-sm text-[13px] font-medium text-primary-900 hover:underline dark:text-primary-200"
+          className="rounded-sm text-[13px] font-medium tone-primary text-(--tone-ink) hover:underline"
         >
           All {total} trips
         </Link>

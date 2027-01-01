@@ -1,112 +1,168 @@
-import { Plate } from '@/components/common/plate';
+'use client';
+
+import { CloudOff } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import { Avatar } from '@/components/common/person';
 import { TwoLines } from '@/components/common/two-lines';
-import { MAP_VIEW, ROUTE_SHAPES } from '@/components/features/route-map/layout';
-import { RouteMap } from '@/components/features/route-map/route-map';
+import { getBounds } from '@/components/features/live-map/arc';
+import {
+  applyPalette,
+  MAP_PALETTES,
+  type MapTheme,
+} from '@/components/features/live-map/map-style';
 import { Card } from '@/components/ui/card';
+import { MapCanvas, type MapCanvasOptions } from '@/components/ui/map';
 import { cn } from '@/lib/utils';
-import { getRouteRows } from '@/services/fleet';
 import { formatDate } from '@/utils/formatDate';
 import type { TrackedDriver } from './driver-card';
+import { DriverMarkers, MovingDot, StartMarker } from './map-markers';
+import {
+  MapTools,
+  RouteLines,
+  type Selection,
+  VIEW_PADDING,
+  ViewMover,
+} from './map-parts';
 
-const ROUTES = getRouteRows();
-
-// Plates sit above their stop, unless that would cover a neighbour or a name.
-const PIN_ABOVE = '-translate-x-1/2 -translate-y-[calc(100%+10px)]';
-const PIN_POSITIONS: Record<number, string> = {
-  1: '-translate-x-[90%] -translate-y-[calc(100%+10px)]',
-  8: '-translate-x-1/2 -translate-y-[calc(100%+42px)]',
-  9: '-translate-x-1/2 translate-y-3',
+const BASEMAPS: Record<MapTheme, string> = {
+  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
 };
+type StyleTransform = (
+  style: Parameters<typeof applyPalette>[0]
+) => ReturnType<typeof applyPalette>;
+const STYLE_TRANSFORMS: Record<MapTheme, StyleTransform> = {
+  light: (style) => applyPalette(style, MAP_PALETTES.light),
+  dark: (style) => applyPalette(style, MAP_PALETTES.dark),
+};
+
+const LEGEND = [
+  { label: 'On time', line: 'bg-info-500' },
+  { label: 'Left late', line: 'bg-warning-500' },
+  { label: 'Selected', line: 'bg-brand' },
+];
+
+const getMapOptions = (drivers: TrackedDriver[]): MapCanvasOptions => ({
+  bounds: getBounds(drivers.flatMap(({ line }) => line ?? [])),
+  fitBoundsOptions: { padding: VIEW_PADDING },
+  renderWorldCopies: false,
+  // On a phone one finger scrolls the page and two fingers move the map.
+  cooperativeGestures: window.matchMedia('(pointer: coarse)').matches,
+});
+
+const MAP_FAILED = (
+  <p
+    role="alert"
+    className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-card p-6 text-center text-sm text-muted-foreground"
+  >
+    <CloudOff className="size-8" />
+    The street map could not load. Check the internet connection, then reload
+    the page.
+  </p>
+);
+
+function SelectedDriver({ driver }: { driver: TrackedDriver }) {
+  const { fullname, gps, position, route } = driver;
+  const isSpeeding =
+    route?.currentSpeed != null && route.currentSpeed > route.speedLimit;
+  const offRoadNote = position
+    ? 'Not on a trip. Showing the last position of the phone'
+    : 'Not on a trip, and the phone sends no position';
+
+  return (
+    <div
+      aria-live="polite"
+      className="flex items-center gap-3 border-t bg-card px-4 py-2.5"
+    >
+      <Avatar name={fullname} className="size-10 xl:size-10" />
+      <TwoLines
+        title={fullname}
+        note={
+          route ? `${route.name}, ${route.from} to ${route.to}` : offRoadNote
+        }
+        className="flex-1"
+      />
+      {route ? (
+        <p
+          className={cn(
+            'shrink-0 text-right text-sm',
+            isSpeeding && 'text-destructive-900 dark:text-destructive-300'
+          )}
+        >
+          <span className="text-[28px]/8 font-medium tabular-nums">
+            {route.currentSpeed}
+          </span>{' '}
+          km/h
+          <span className="block text-xs/4 text-muted-foreground">
+            limit {route.speedLimit}
+          </span>
+        </p>
+      ) : (
+        <p className="shrink-0 text-xs text-muted-foreground">
+          Last update {formatDate(gps?.timestamp, 'HH:mm')}
+        </p>
+      )}
+    </div>
+  );
+}
 
 interface LiveMapProps {
   drivers: TrackedDriver[];
-  selected: TrackedDriver;
+  selection: Selection;
+  onSelect: (driver: TrackedDriver) => void;
 }
 
-function MapPins({ drivers, selected }: LiveMapProps) {
-  return drivers.map(({ id, route }) => {
-    const shape = ROUTE_SHAPES.find((item) => item.id === route?.id);
-    if (!route || !shape) {
-      return null;
-    }
-    const isSelected = id === selected.id;
-    const [x, y] = shape.end;
-    return (
-      <span
-        key={id}
-        className={cn(
-          'absolute',
-          PIN_POSITIONS[route.id] ?? PIN_ABOVE,
-          // On a phone only the chosen vehicle fits.
-          isSelected ? 'z-10' : 'max-md:hidden'
-        )}
-        style={{
-          left: `${((x - MAP_VIEW.left) / MAP_VIEW.width) * 100}%`,
-          top: `${(y / MAP_VIEW.height) * 100}%`,
-        }}
-      >
-        <Plate
-          number={route.vehicle}
-          className={cn(
-            isSelected &&
-              'border-brand bg-brand text-white shadow-[0_0_0_3px_var(--color-card),0_4px_12px_rgb(47_43_61/0.3)] dark:border-brand'
-          )}
-        />
-      </span>
-    );
-  });
-}
-
-export function LiveMap({ drivers, selected }: LiveMapProps) {
-  const { route, gps } = selected;
-  const isSpeeding =
-    route?.currentSpeed != null && route.currentSpeed > route.speedLimit;
+export default function LiveMap({
+  drivers,
+  selection,
+  onSelect,
+}: LiveMapProps) {
+  const { resolvedTheme } = useTheme();
+  const theme: MapTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
+  const { driver } = selection;
 
   return (
-    <Card className="gap-0 overflow-hidden bg-linear-to-b from-brand/10 to-transparent p-0 max-md:order-first md:h-full">
-      <div className="relative m-auto w-full py-2 md:w-[min(100%,calc(min(100svh,56rem)-19rem))] xl:w-[min(100%,calc(min(100svh,60rem)-17rem))]">
-        <div className="relative">
-          <RouteMap
-            routes={ROUTES}
-            variant="plain"
-            className="block h-auto w-full"
-          />
-          <MapPins drivers={drivers} selected={selected} />
-        </div>
-      </div>
-      <div
-        aria-live="polite"
-        className="flex items-center justify-between gap-4 border-t bg-card px-4 py-2.5"
+    <Card className="h-[70svh] min-h-0 gap-0 overflow-hidden p-0 max-md:order-first md:h-full">
+      <MapCanvas
+        styleUrl={BASEMAPS[theme]}
+        transformStyle={STYLE_TRANSFORMS[theme]}
+        options={getMapOptions(drivers)}
+        fallback={MAP_FAILED}
+        className="isolate min-h-0 flex-1 bg-background"
       >
-        <TwoLines
-          title={selected.fullname}
-          note={
-            route
-              ? `${route.name}, ${route.from} to ${route.to}`
-              : 'Not on a trip, so no route is shown'
-          }
+        <RouteLines
+          drivers={drivers}
+          selected={driver}
+          colors={MAP_PALETTES[theme]}
+          onSelect={onSelect}
         />
-        {route ? (
-          <p
-            className={cn(
-              'shrink-0 text-right text-sm',
-              isSpeeding && 'text-destructive-900 dark:text-destructive-300'
-            )}
-          >
-            <span className="text-[28px]/8 font-medium tabular-nums">
-              {route.currentSpeed}
-            </span>{' '}
-            km/h
-            <span className="block text-xs/4 text-muted-foreground">
-              limit {route.speedLimit}
-            </span>
-          </p>
-        ) : (
-          <p className="shrink-0 text-xs text-muted-foreground">
-            Last update {formatDate(gps?.timestamp, 'HH:mm')}
-          </p>
+        <ViewMover selection={selection} />
+        {driver.line && driver.route && (
+          <StartMarker
+            key={`start-${driver.id}`}
+            position={driver.line[0]}
+            name={driver.route.from}
+          />
         )}
-      </div>
+        {driver.line && (
+          <MovingDot key={`dot-${driver.id}`} line={driver.line} />
+        )}
+        <DriverMarkers
+          drivers={drivers}
+          selected={driver}
+          onSelect={onSelect}
+        />
+        <MapTools drivers={drivers} />
+        <ul className="absolute top-3 left-3 z-10 flex gap-3.5 sm:top-auto sm:bottom-3 rounded-md border bg-card/95 px-3 py-2 text-xs shadow-card">
+          {LEGEND.map(({ label, line }) => (
+            <li key={label} className="flex items-center gap-1.5">
+              <span className={cn('h-1 w-4 rounded-full', line)} />
+              {label}
+            </li>
+          ))}
+        </ul>
+      </MapCanvas>
+      <SelectedDriver driver={driver} />
     </Card>
   );
 }

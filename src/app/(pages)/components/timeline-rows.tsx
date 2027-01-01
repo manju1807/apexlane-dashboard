@@ -9,6 +9,8 @@ import {
 } from 'date-fns';
 import { Avatar } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
+import { DetailTrigger } from '@/components/features/details/detail-parts';
+import { TripDetails } from '@/components/features/details/trip-details';
 import { getRunningTrips, type TripRow } from '@/services/fleet';
 import { getMinutesLate } from '@/utils/fleetStatus';
 import { formatDate } from '@/utils/formatDate';
@@ -40,40 +42,45 @@ function TimelineRow({ trip, hourCount, toPercent }: TimelineRowProps) {
   const minutesLate = getMinutesLate(trip);
 
   return (
-    <li className={`${ROW_GRID} items-center max-md:gap-1 max-md:py-2`}>
-      <div className="flex min-w-0 items-center justify-between gap-2 xl:block">
-        <span className="flex min-w-0 items-center gap-2.5 font-medium">
-          <Avatar name={trip.driver} className="xl:hidden" />
-          <span className="truncate xl:leading-4.5">{trip.driver}</span>
-        </span>
-        <Plate number={trip.vehicle} className="text-[11px]/3.75" />
-      </div>
-      <div
-        className="relative h-5 md:h-full"
-        style={{
-          background: `repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px calc(100% / ${hourCount}))`,
-        }}
+    <li>
+      <DetailTrigger
+        details={<TripDetails trip={trip} />}
+        className={`${ROW_GRID} size-full items-center rounded-md text-left hover:bg-brand/8 max-md:gap-1 max-md:py-2`}
       >
-        <p className="sr-only">
-          Due {formatDate(trip.scheduledStart, 'HH:mm')}, left{' '}
-          {formatDate(trip.start, 'HH:mm')}
-          {minutesLate > 0 && `, ${minutesLate} minutes late`}
-        </p>
-        {trip.isDelayed && (
+        <span className="flex min-w-0 items-center justify-between gap-2 xl:block">
+          <span className="flex min-w-0 items-center gap-2.5 font-medium">
+            <Avatar name={trip.driver} className="xl:hidden" />
+            <span className="truncate xl:leading-4.5">{trip.driver}</span>
+          </span>
+          <Plate number={trip.vehicle} className="text-[11px]/3.75" />
+        </span>
+        <span
+          className="relative block h-5 md:h-full"
+          style={{
+            background: `repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px calc(100% / ${hourCount}))`,
+          }}
+        >
+          <span className="sr-only">
+            Due {formatDate(trip.scheduledStart, 'HH:mm')}, left{' '}
+            {formatDate(trip.start, 'HH:mm')}
+            {minutesLate > 0 && `, ${minutesLate} minutes late`}
+          </span>
+          {trip.isDelayed && (
+            <span
+              className="absolute top-1/2 -translate-y-1/2 border-t-3 border-dotted border-warning-500"
+              style={{ left: `${due}%`, width: `${left - due}%` }}
+            />
+          )}
           <span
-            className="absolute top-1/2 -translate-y-1/2 border-t-3 border-dotted border-warning-500"
-            style={{ left: `${due}%`, width: `${left - due}%` }}
+            className="absolute right-0 top-1/2 h-3 -translate-y-1/2 rounded-l-xs bg-info-500"
+            style={{ left: `${left}%` }}
           />
-        )}
-        <span
-          className="absolute right-0 top-1/2 h-3 -translate-y-1/2 rounded-l-xs bg-info-500"
-          style={{ left: `${left}%` }}
-        />
-        <span
-          className="absolute top-1/2 size-3 -translate-1/2 rounded-full border-3 border-info-500 bg-card"
-          style={{ left: `${due}%` }}
-        />
-      </div>
+          <span
+            className="absolute top-1/2 size-3 -translate-1/2 rounded-full border-3 border-info-500 bg-card"
+            style={{ left: `${due}%` }}
+          />
+        </span>
+      </DetailTrigger>
     </li>
   );
 }

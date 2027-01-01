@@ -46,7 +46,7 @@ export function ServiceCosts() {
                     'w-full max-w-14 rounded-lg',
                     isHighest
                       ? 'bg-linear-to-t from-brand to-brand-end'
-                      : 'bg-primary-200 dark:bg-primary-500/40'
+                      : 'bg-primary-200 dark:bg-brand/40'
                   )}
                   style={{
                     height: `${Math.max(MIN_BAR_SHARE, (amount / highest) * 100)}%`,

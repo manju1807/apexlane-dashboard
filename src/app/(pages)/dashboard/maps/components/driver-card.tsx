@@ -8,6 +8,7 @@ import {
 import type { ReactNode } from 'react';
 import { Avatar } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
+import type { LngLat } from '@/components/features/live-map/arc';
 import { cn } from '@/lib/utils';
 import type { RouteRow } from '@/services/fleet';
 import type { Driver, GpsData } from '@/types';
@@ -19,6 +20,9 @@ export interface TrackedDriver extends Driver {
   gps?: GpsData;
   /** The route of the trip in progress. */
   route?: RouteRow;
+  position?: LngLat;
+  /** From the start of the route to the vehicle. */
+  line?: LngLat[];
 }
 
 export const isOnline = ({ gps }: TrackedDriver): boolean =>
@@ -72,7 +76,8 @@ export function DriverCard({ driver, isSelected, onSelect }: DriverCardProps) {
       className={cn(
         'grid w-full gap-1.5 rounded-lg border px-2.5 py-2.5 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 xl:py-2',
         isSelected
-          ? 'border-transparent bg-linear-to-r from-brand to-brand-end text-brand-foreground shadow-brand'
+          ? // Darker than the brand, because the small text needs the contrast.
+            'border-transparent bg-[color-mix(in_srgb,var(--color-brand)_86%,black)] text-brand-foreground shadow-brand'
           : 'hover:bg-accent'
       )}
     >

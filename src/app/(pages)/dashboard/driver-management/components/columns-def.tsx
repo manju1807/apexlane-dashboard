@@ -1,36 +1,20 @@
 import { Person } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
-import { type Status, StatusBadge } from '@/components/common/status-badge';
+import { StatusBadge } from '@/components/common/status-badge';
 import type { DataTableColumn } from '@/components/data-table/use-data-table';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { DriverStatus, EnhancedDriver } from '@/types';
+import type { EnhancedDriver } from '@/types';
+import { DRIVER_STATUS_LABELS } from '@/utils/driverStatus';
 import { getDocumentsStatus } from '@/utils/fleetStatus';
 
 const LOW_SAFETY = 80;
-
-export const DRIVER_STATUS_LABELS: Record<DriverStatus, Status> = {
-  active: 'Active',
-  available: 'Available',
-  offline: 'Offline',
-  'on-trip': 'On Trip',
-};
 
 export const columns: DataTableColumn<EnhancedDriver>[] = [
   {
     accessorKey: 'fullname',
     header: 'Driver',
-    // The name is how keyboard users select a driver.
     enableHiding: false,
-    cell: ({ row: { original } }) => (
-      // The click reaches the table row, which selects the driver.
-      <Button
-        variant="ghost"
-        className="h-9 px-0! hover:bg-transparent dark:hover:bg-transparent"
-      >
-        <Person name={original.fullname} />
-      </Button>
-    ),
+    cell: ({ row }) => <Person name={row.original.fullname} />,
   },
   {
     id: 'vehicle',

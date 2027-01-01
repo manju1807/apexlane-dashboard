@@ -1,85 +1,82 @@
+import {
+  type LucideIcon,
+  Navigation,
+  TriangleAlert,
+  Wrench,
+} from 'lucide-react';
 import { Plate } from '@/components/common/plate';
-import { ScoreRing } from '@/components/common/score-ring';
 import { StatusBadge } from '@/components/common/status-badge';
+import { TONE_CLASSES, type Tone } from '@/components/common/tone';
+import {
+  Cover,
+  DetailTrigger,
+} from '@/components/features/details/detail-parts';
+import { DriverDetails } from '@/components/features/details/driver-details';
+import {
+  DRIVER_PRESENCE,
+  DriverScores,
+  LicenceStrip,
+} from '@/components/features/details/driver-parts';
+import { DriverPhoto } from '@/components/features/details/driver-photo';
 import { Card } from '@/components/ui/card';
-import type { EnhancedDriver } from '@/types';
-import { getDocumentsStatus } from '@/utils/fleetStatus';
+import { cn } from '@/lib/utils';
+import type { ActivityType, EnhancedDriver } from '@/types';
+import { DRIVER_STATUS_LABELS } from '@/utils/driverStatus';
 import { formatDate } from '@/utils/formatDate';
-import { getInitials } from '@/utils/getInitials';
-import { DRIVER_STATUS_LABELS } from './columns-def';
 
 const RECENT_ACTIVITY_LIMIT = 3;
 
-const getSafetyTone = (rating: number) => {
-  if (rating >= 90) {
-    return 'success';
-  }
-  return rating >= 80 ? 'info' : 'warning';
+const TRIP_LOOK = { icon: Navigation, tone: 'info' } as const;
+const ACTIVITY_LOOKS: Partial<
+  Record<ActivityType, { icon: LucideIcon; tone: Tone }>
+> = {
+  violation: { icon: TriangleAlert, tone: 'destructive' },
+  maintenance: { icon: Wrench, tone: 'primary' },
 };
 
 interface DriverPanelProps {
   driver: EnhancedDriver;
 }
 
-function LicenceCard({ driver }: DriverPanelProps) {
-  const licence = getDocumentsStatus([driver.license_expiry]);
-
-  return (
-    <div className="flex aspect-[1.7] max-w-85 flex-col justify-between rounded-xl bg-linear-130 from-brand from-40% to-brand-end px-3.5 py-3 text-[13px] text-brand-foreground shadow-brand">
-      <p className="flex justify-between gap-2">
-        <span>Driving licence</span>
-        <span className="truncate">{driver.state}</span>
-      </p>
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="flex h-13 w-11 shrink-0 items-center justify-center rounded-sm bg-white text-lg font-medium text-primary-900 xl:max-[1399px]:hidden"
-        >
-          {getInitials(driver.fullname)}
-        </span>
-        <div className="min-w-0">
-          <h2 className="text-base/5 font-medium">{driver.fullname}</h2>
-          <p className="truncate tracking-wider">
-            {driver.license_number || '—'}
-          </p>
-        </div>
-      </div>
-      <p className="flex items-center justify-between gap-2">
-        <span>
-          Valid until {formatDate(driver.license_expiry, 'd MMM yyyy')}
-        </span>
-        {licence !== 'Valid' && (
-          <span className="rounded-sm bg-white px-1.5 text-xs/5 font-semibold text-destructive-900">
-            {licence === 'Expired' ? 'Expired' : 'Ends soon'}
-          </span>
-        )}
-      </p>
-    </div>
-  );
-}
-
 function RecentActivity({ driver }: DriverPanelProps) {
   const activity = driver.recentActivity.slice(0, RECENT_ACTIVITY_LIMIT);
 
   return (
-    <section className="break-inside-avoid">
+    <section>
       <h3 className="text-sm font-semibold">Recent activity</h3>
       {activity.length === 0 ? (
         <p className="text-sm text-muted-foreground">No recent activity.</p>
       ) : (
-        <ol className="mt-2 ml-1.5 text-[13px]/4.5">
-          {activity.map(({ type, id, timestamp, description }) => (
-            <li
-              key={`${type}-${id}-${timestamp}`}
-              className="relative border-l-3 border-brand pb-2.5 pl-5 last:border-transparent last:pb-0 short:nth-2:border-transparent short:nth-2:pb-0 short:nth-3:hidden"
-            >
-              <span className="absolute top-0 -left-2 size-3.25 rounded-full border-3 border-brand bg-card" />
-              {description}
-              <span className="block text-xs text-muted-foreground">
-                {formatDate(timestamp, 'd MMM yyyy, HH:mm')}
-              </span>
-            </li>
-          ))}
+        <ol className="mt-2 text-[13px]/4.5">
+          {activity.map(({ type, id, timestamp, description }) => {
+            const { icon: Icon, tone } = ACTIVITY_LOOKS[type] ?? TRIP_LOOK;
+            return (
+              <li
+                key={`${type}-${id}-${timestamp}`}
+                className="group relative flex gap-2.5 pb-3 last:pb-0 short:nth-3:hidden"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-7 bottom-0 left-3.5 w-0.5 -translate-x-1/2 bg-border group-last:hidden"
+                />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full bg-(--tone-soft) text-(--tone-ink)',
+                    TONE_CLASSES[tone]
+                  )}
+                >
+                  <Icon className="size-3.5" />
+                </span>
+                <span>
+                  {description}
+                  <span className="block text-xs text-muted-foreground">
+                    {formatDate(timestamp, 'd MMM yyyy, HH:mm')}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
     </section>
@@ -87,40 +84,48 @@ function RecentActivity({ driver }: DriverPanelProps) {
 }
 
 export function DriverPanel({ driver }: DriverPanelProps) {
-  const { safetyMetrics, tripMetrics, timeManagement } = driver.metrics;
+  const { currentVehicle, fullname, state, status } = driver;
 
   return (
-    <Card className="p-5 xl:p-4 short:py-3">
+    <Card className="gap-0 overflow-hidden p-0">
       <p role="status" className="sr-only">
-        Showing {driver.fullname}
+        Showing {fullname}
       </p>
+      <Cover
+        className="xl:h-16"
+        visual={
+          <DriverPhoto name={fullname} presence={DRIVER_PRESENCE[status]} />
+        }
+        aside={<StatusBadge status={DRIVER_STATUS_LABELS[status]} />}
+        action={
+          <DetailTrigger
+            details={<DriverDetails driver={driver} />}
+            className="absolute top-2.5 right-3 rounded-md bg-black/25 px-2.5 py-1 text-xs font-medium text-white hover:bg-black/40"
+          >
+            Full profile
+          </DetailTrigger>
+        }
+      />
       {/* The key makes the details enter again for each driver. */}
-      <div key={driver.id} className="reveal gap-6 md:max-xl:columns-2">
-        <LicenceCard driver={driver} />
-        <div className="flex items-center justify-between border-b py-2.5">
-          <StatusBadge status={DRIVER_STATUS_LABELS[driver.status]} />
-          {driver.currentVehicle ? (
-            <Plate number={driver.currentVehicle.vehicle_number} />
-          ) : (
-            <span className="text-sm text-muted-foreground">No vehicle</span>
-          )}
-        </div>
-        <div className="mb-3 grid break-inside-avoid grid-cols-3 gap-2 border-b py-3 md:max-xl:border-0 md:max-xl:pt-0 short:mb-2 short:py-2">
-          <ScoreRing
-            label="Safety"
-            value={safetyMetrics.safetyRating}
-            tone={getSafetyTone(safetyMetrics.safetyRating)}
-          />
-          <ScoreRing
-            label="On time"
-            value={tripMetrics.onTimeRate}
-            tone={tripMetrics.onTimeRate === 0 ? 'destructive' : 'primary'}
-          />
-          <ScoreRing
-            label="Breaks"
-            value={timeManagement.breakTimeCompliance}
-            tone="info"
-          />
+      <div
+        key={driver.id}
+        className="reveal grid gap-4 p-5 pt-3 md:max-xl:grid-cols-2 md:max-xl:gap-x-8 xl:gap-3.5 xl:p-4 xl:pt-2.5 short:gap-2.5"
+      >
+        <div className="space-y-3 short:space-y-2">
+          <div>
+            <h2 className="text-lg/6 font-semibold">{fullname}</h2>
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+              {state}
+              {currentVehicle && (
+                <Plate
+                  number={currentVehicle.vehicle_number}
+                  className="text-[11px]/3.75"
+                />
+              )}
+            </div>
+          </div>
+          <LicenceStrip driver={driver} />
+          <DriverScores driver={driver} />
         </div>
         <RecentActivity driver={driver} />
       </div>

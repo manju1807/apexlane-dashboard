@@ -1,5 +1,6 @@
 'use client';
 
+import { ExpenseDetails } from '@/components/features/details/expense-details';
 import {
   expenseColumns,
   toExpenseExport,
@@ -21,6 +22,7 @@ export default function FuelMaintenanceReport() {
       getRows={getRows}
       columns={expenseColumns}
       renderSummary={(rows) => <ExpenseSummary rows={rows} />}
+      renderDetails={(expense) => <ExpenseDetails expense={expense} />}
       toExportRow={toExpenseExport}
       exportFileName="fuel_maintenance_report"
     />

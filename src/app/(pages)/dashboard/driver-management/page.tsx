@@ -6,13 +6,12 @@ import {
   TriangleAlert,
   UsersRound,
 } from 'lucide-react';
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { MetricGrid } from '@/components/common/metric-card';
 import { Page } from '@/components/common/page';
 import { useDriver } from '@/hooks/useDriver';
 import type { EnhancedDriver } from '@/types';
 import { getDocumentsStatus } from '@/utils/fleetStatus';
-import { prefersReducedMotion } from '@/utils/prefersReducedMotion';
 import { DriverPanel } from './components/driver-panel';
 import { DriverTable } from './components/driver-table';
 import { StatusCards } from './components/status-card';
@@ -35,18 +34,8 @@ export default function DriverManagement() {
     [allDrivers]
   );
   const toShare = (count: number) => (count / drivers.length) * 100;
-  const panelRef = useRef<HTMLDivElement>(null);
   const selectedDriver =
     drivers.find(({ id }) => id === selectedDrivers[0]) ?? drivers[0];
-
-  const handleDriverSelect = (driverId: number) => {
-    selectDriver(driverId);
-    // On small screens the panel is above the table, out of view.
-    panelRef.current?.scrollIntoView({
-      block: 'nearest',
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
-  };
 
   return (
     <Page
@@ -54,7 +43,7 @@ export default function DriverManagement() {
       description="Licence problems first. Pick a driver to see more"
     >
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[17rem_minmax(0,1fr)] xl:gap-3 xl:max-[1399px]:grid-cols-[15rem_minmax(0,1fr)] short:gap-2">
-        <div ref={panelRef} className="min-w-0 scroll-mt-28">
+        <div className="min-w-0">
           {selectedDriver && <DriverPanel driver={selectedDriver} />}
         </div>
         <div className="flex min-w-0 flex-col gap-4 xl:gap-3 short:gap-2">
@@ -93,7 +82,7 @@ export default function DriverManagement() {
             ]}
           />
           <StatusCards overviewMetrics={overviewMetrics} drivers={drivers} />
-          <DriverTable data={drivers} onDriverSelect={handleDriverSelect} />
+          <DriverTable data={drivers} onDriverSelect={selectDriver} />
         </div>
       </div>
     </Page>

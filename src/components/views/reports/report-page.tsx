@@ -38,6 +38,8 @@ interface ReportPageProps<T extends RowData> {
   columns: DataTableColumn<T>[];
   /** Metrics and a chart for the rows of the chosen dates. */
   renderSummary: (rows: T[]) => ReactNode;
+  /** Content of the dialog that a row opens. */
+  renderDetails: (row: T) => ReactNode;
   toExportRow: (row: T) => object;
   exportFileName: string;
 }
@@ -48,6 +50,7 @@ export default function ReportPage<T extends RowData>({
   getRows,
   columns,
   renderSummary,
+  renderDetails,
   toExportRow,
   exportFileName,
 }: ReportPageProps<T>) {
@@ -150,7 +153,7 @@ export default function ReportPage<T extends RowData>({
             sheetName={title}
           />
         </div>
-        <DataTable table={table} label={title} />
+        <DataTable table={table} label={title} renderDetails={renderDetails} />
       </Card>
     </Page>
   );

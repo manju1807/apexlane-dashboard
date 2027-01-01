@@ -57,28 +57,28 @@
   --foreground: 0 0% 98%;
   --card: 233 21% 23%;
   --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
+  --popover: 233 22% 25%;
   --popover-foreground: 0 0% 98%;
   --primary: 0 0% 98%;
   --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
+  --secondary: 232 20% 30%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 231 20% 26%;
+  --muted: 232 20% 30%;
+  --muted-foreground: 232 16% 72%;
+  --accent: 232 21% 29%;
   --accent-foreground: 0 0% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  --border: 232 19% 33%;
+  --input: 232 19% 36%;
+  --ring: 260 80% 80%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
-  --gradient-purple-start: 245 82% 67%;
-  --gradient-purple-end: 245 44% 54%;
+  --gradient-purple-start: 259 76% 64%;
+  --gradient-purple-end: 276 58% 54%;
   --card-shadow: 0 2px 6px rgb(15 20 34 / 0.3);
   --card-shadow-hover: 0 8px 24px rgb(15 20 34 / 0.45);
 }
@@ -218,7 +218,7 @@
   --animate-shine: shine var(--duration) infinite linear;
   --animate-draw: draw 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-progress-in: progress-in 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-brand: 0 4px 12px rgb(115 103 240 / 0.2);
+  --shadow-brand: 0 4px 12px hsl(var(--gradient-purple-start) / 0.25);
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
@@ -271,13 +271,11 @@
   --tone: var(--color-primary-500);
   --tone-soft: var(--color-primary-100);
   --tone-ink: var(--color-primary-900);
+  /* Dark has its own, more violet purple. */
   @variant dark {
-    --tone-soft: color-mix(
-      in srgb,
-      var(--color-primary-500) 25%,
-      var(--color-card)
-    );
-    --tone-ink: var(--color-primary-200);
+    --tone: var(--color-brand);
+    --tone-soft: color-mix(in srgb, var(--color-brand) 30%, var(--color-card));
+    --tone-ink: color-mix(in srgb, var(--color-brand) 35%, white);
   }
 }
 
@@ -429,4 +427,18 @@ html[data-magicui-theme-vt="active"]::view-transition-group(root) {
 
 html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   clip-path: var(--magicui-theme-vt-clip-from);
+}
+
+/* Map credits in the colours of the card. More specific than the map's own styles. */
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--color-card);
+  color: var(--color-muted-foreground);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.dark .maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }

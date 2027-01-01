@@ -1,23 +1,16 @@
 'use client';
 
 import { addMonths, format } from 'date-fns';
-import {
-  Bus,
-  Car,
-  CircleCheck,
-  type LucideIcon,
-  Navigation,
-  ShieldAlert,
-  Truck,
-} from 'lucide-react';
+import { CircleCheck, Navigation, ShieldAlert, Truck } from 'lucide-react';
 import { useMemo } from 'react';
 import { IconTile } from '@/components/common/icon-tile';
 import { Person } from '@/components/common/person';
 import { Plate } from '@/components/common/plate';
 import { StatusBadge } from '@/components/common/status-badge';
-import type { Tone } from '@/components/common/tone';
 import { TwoLines } from '@/components/common/two-lines';
+import { getVehicleIcon } from '@/components/common/vehicle-icon';
 import type { DataTableColumn } from '@/components/data-table/use-data-table';
+import { VehicleDetails } from '@/components/features/details/vehicle-details';
 import ManagementPage from '@/components/views/management/management-page';
 import { getVehicleRows, type VehicleRow } from '@/services/fleet';
 import { getDocumentsStatus } from '@/utils/fleetStatus';
@@ -37,15 +30,6 @@ const getFirstExpiry = ({
 
 const getRowsByExpiry = (): VehicleRow[] =>
   getVehicleRows().sort((a, b) => getFirstExpiry(a) - getFirstExpiry(b));
-
-const getTypeIcon = (type: string): { icon: LucideIcon; tone: Tone } => {
-  if (/truck|tanker/i.test(type)) {
-    return { icon: Truck, tone: 'warning' };
-  }
-  return /bus/i.test(type)
-    ? { icon: Bus, tone: 'success' }
-    : { icon: Car, tone: 'info' };
-};
 
 const EXPIRY_COLORS = {
   Expired: 'font-medium text-destructive-900 dark:text-destructive-300',
@@ -82,7 +66,7 @@ const columns: DataTableColumn<VehicleRow>[] = [
     accessorFn: ({ number, model }) => `${number} ${model}`,
     cell: ({ row: { original } }) => (
       <span className="flex items-center gap-2.5">
-        <IconTile {...getTypeIcon(original.type)} size="sm" />
+        <IconTile {...getVehicleIcon(original.type)} size="sm" />
         <TwoLines
           title={
             <Plate number={original.number} className="text-[11px]/3.75" />
@@ -203,6 +187,7 @@ export default function VehicleManagement() {
       rows={rows}
       columns={columns}
       statuses={['On Trip', 'Available']}
+      renderDetails={(vehicle) => <VehicleDetails vehicle={vehicle} />}
     />
   );
 }

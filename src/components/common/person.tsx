@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { getInitials } from '@/utils/getInitials';
+import { Portrait } from './portrait';
 import { TONE_CLASSES, type Tone } from './tone';
 
 const AVATAR_TONES: Tone[] = ['primary', 'info', 'success', 'warning'];
@@ -20,12 +20,12 @@ export function Avatar({ name, className }: PersonProps) {
     <span
       aria-hidden="true"
       className={cn(
-        'flex size-8 shrink-0 items-center justify-center rounded-full bg-(--tone-soft) text-xs font-semibold text-(--tone-ink) xl:size-7 xl:text-[11px]',
+        'block size-8 shrink-0 overflow-hidden rounded-full bg-(--tone-soft) xl:size-7',
         TONE_CLASSES[getTone(name)],
         className
       )}
     >
-      {getInitials(name)}
+      <Portrait name={name} />
     </span>
   );
 }
@@ -37,7 +37,7 @@ export function Person({ name, className }: PersonProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5 font-medium whitespace-nowrap',
+        'inline-flex items-center gap-2.5 align-middle font-medium whitespace-nowrap',
         className
       )}
     >

@@ -6,6 +6,7 @@ import { StatusFilter } from '@/components/common/status-filter';
 import { DataTable } from '@/components/data-table/data-table';
 import { ExportButton } from '@/components/data-table/export-button';
 import { useDataTable } from '@/components/data-table/use-data-table';
+import { DriverDetails } from '@/components/features/details/driver-details';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -15,7 +16,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { EnhancedDriver } from '@/types';
-import { columns, DRIVER_STATUS_LABELS } from './columns-def';
+import { DRIVER_STATUS_LABELS } from '@/utils/driverStatus';
+import { columns } from './columns-def';
 
 interface DriverTableProps {
   data: EnhancedDriver[];
@@ -107,6 +109,7 @@ export function DriverTable({ data, onDriverSelect }: DriverTableProps) {
       <DataTable
         table={table}
         label="Drivers"
+        renderDetails={(driver) => <DriverDetails driver={driver} />}
         onRowClick={(driver) => onDriverSelect(driver.id)}
       />
     </Card>

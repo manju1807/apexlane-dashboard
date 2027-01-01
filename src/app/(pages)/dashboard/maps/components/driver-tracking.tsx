@@ -1,31 +1,74 @@
 'use client';
 
 import { RotateCcw } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Page } from '@/components/common/page';
 import { SearchInput } from '@/components/common/search-input';
 import { StatusFilter } from '@/components/common/status-filter';
+import { type LngLat, toArc } from '@/components/features/live-map/arc';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Drivers } from '@/constants/drivers';
 import { GpsDataMock } from '@/constants/gps-data';
+import { RoutesMock } from '@/constants/routes';
+import { TripsMock } from '@/constants/trips';
 import { getRouteRows } from '@/services/fleet';
+import type { Driver } from '@/types';
 import { DriverCard, isOnline, type TrackedDriver } from './driver-card';
-import { LiveMap } from './live-map';
+
+// The map engine is large, so only this page loads it, in the browser.
+const LiveMap = dynamic(() => import('./live-map'), {
+  ssr: false,
+  loading: () => (
+    <Skeleton className="h-[70svh] rounded-md max-md:order-first md:h-full" />
+  ),
+});
 
 const STATUSES = ['Online', 'Offline'];
 const ACTIVE_ROUTES = getRouteRows().filter(
   ({ status }) => status === 'Active'
 );
+
+const toPlace = (
+  longitude: number | null | undefined,
+  latitude: number | null | undefined
+): LngLat | undefined =>
+  longitude != null && latitude != null ? [longitude, latitude] : undefined;
+
+const toTrackedDriver = (driver: Driver): TrackedDriver => {
+  const gps = GpsDataMock.find((item) => item.driver === driver.id);
+  const route = ACTIVE_ROUTES.find((item) => item.driver === driver.fullname);
+  const trip = TripsMock.find(
+    (item) => item.driver === driver.id && item.route === route?.id
+  );
+  // On a trip the vehicle is tracked, otherwise the phone.
+  const position =
+    toPlace(trip?.current_longitude, trip?.current_latitude) ??
+    toPlace(gps?.longitude, gps?.latitude);
+  const stops = RoutesMock.find((item) => item.id === route?.id);
+  const start = toPlace(
+    stops?.start_location_longitude,
+    stops?.start_location_latitude
+  );
+  return {
+    ...driver,
+    gps,
+    route,
+    position,
+    line: start && position && toArc(start, position),
+  };
+};
+
 // Drivers on a trip come first.
-const TRACKED_DRIVERS: TrackedDriver[] = Drivers.map((driver) => ({
-  ...driver,
-  gps: GpsDataMock.find((gps) => gps.driver === driver.id),
-  route: ACTIVE_ROUTES.find((route) => route.driver === driver.fullname),
-})).sort((a, b) => Number(Boolean(b.route)) - Number(Boolean(a.route)));
+const TRACKED_DRIVERS: TrackedDriver[] = Drivers.map(toTrackedDriver).sort(
+  (a, b) => Number(Boolean(b.route)) - Number(Boolean(a.route))
+);
 
 export function DriverTracking() {
-  const [selected, setSelected] = useState(TRACKED_DRIVERS[0]);
+  // A new object on every pick, so picking the same driver again moves the map back.
+  const [selection, setSelection] = useState({ driver: TRACKED_DRIVERS[0] });
   const [status, setStatus] = useState<string>();
   const [search, setSearch] = useState('');
 
@@ -37,7 +80,7 @@ export function DriverTracking() {
   );
 
   const handleReset = () => {
-    setSelected(TRACKED_DRIVERS[0]);
+    setSelection({ driver: TRACKED_DRIVERS[0] });
     setStatus(undefined);
     setSearch('');
   };
@@ -86,14 +129,18 @@ export function DriverTracking() {
               <li key={driver.id}>
                 <DriverCard
                   driver={driver}
-                  isSelected={driver.id === selected.id}
-                  onSelect={() => setSelected(driver)}
+                  isSelected={driver.id === selection.driver.id}
+                  onSelect={() => setSelection({ driver })}
                 />
               </li>
             ))}
           </ul>
         </Card>
-        <LiveMap drivers={TRACKED_DRIVERS} selected={selected} />
+        <LiveMap
+          drivers={TRACKED_DRIVERS}
+          selection={selection}
+          onSelect={(driver) => setSelection({ driver })}
+        />
       </div>
     </Page>
   );

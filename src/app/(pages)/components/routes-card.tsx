@@ -26,7 +26,6 @@ export function RoutesCard({ routes }: { routes: RouteRow[] }) {
       </ul>
       <RouteMap
         routes={routes}
-        variant="brand"
         className="mx-auto mt-2 w-full max-w-140 xl:mt-0 xl:min-h-0 xl:max-w-none xl:flex-1"
       />
     </Card>

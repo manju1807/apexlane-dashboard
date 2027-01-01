@@ -1,5 +1,6 @@
 'use client';
 
+import { AlertDetails } from '@/components/features/details/alert-details';
 import {
   toTripAlertExport,
   tripAlertColumns,
@@ -23,6 +24,7 @@ export default function TripAlertsReport() {
       getRows={getRows}
       columns={tripAlertColumns}
       renderSummary={(rows) => <TripAlertsSummary rows={rows} />}
+      renderDetails={(alert) => <AlertDetails alert={alert} />}
       toExportRow={toTripAlertExport}
       exportFileName="trip_alerts_report"
     />

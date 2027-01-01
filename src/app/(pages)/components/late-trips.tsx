@@ -4,8 +4,9 @@ import { TriangleAlert } from 'lucide-react';
 import { ClientOnly } from '@/components/common/client-only';
 import { IconTile } from '@/components/common/icon-tile';
 import { Avatar } from '@/components/common/person';
-import { Plate } from '@/components/common/plate';
-import { ToneBadge } from '@/components/common/status-badge';
+import { TwoLines } from '@/components/common/two-lines';
+import { DetailTrigger } from '@/components/features/details/detail-parts';
+import { TripDetails } from '@/components/features/details/trip-details';
 import { Card } from '@/components/ui/card';
 import { getRunningTrips } from '@/services/fleet';
 import { getMinutesLate } from '@/utils/fleetStatus';
@@ -30,31 +31,33 @@ export function LateTrips() {
           </p>
         </div>
       </div>
-      <ul>
+      <ul className="-mx-2 flex flex-1 flex-col justify-evenly">
         {late.slice(0, MAX_SHOWN).map((trip) => (
-          <li
-            key={trip.id}
-            className="flex items-center gap-2.5 border-t py-3 last:pb-0 xl:py-1.75 short:py-1.25"
-          >
-            <Avatar name={trip.driver} />
-            <div className="min-w-0 flex-1">
-              <p className="flex items-center justify-between gap-1.5">
-                <span className="truncate font-medium">{trip.driver}</span>
-                <ToneBadge
-                  tone="warning"
-                  label={`${getMinutesLate(trip)} min late`}
-                />
-              </p>
-              <p className="flex items-center justify-between gap-1.5 text-xs text-muted-foreground">
-                <span className="truncate">
-                  {trip.route}
-                  <ClientOnly>
-                    , due {formatDate(trip.scheduledStart, 'HH:mm')}
-                  </ClientOnly>
+          <li key={trip.id} className="border-t first:border-t-0">
+            <DetailTrigger
+              details={<TripDetails trip={trip} />}
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left hover:bg-accent xl:py-2 short:py-1.5"
+            >
+              <Avatar name={trip.driver} className="size-9 xl:size-9" />
+              <TwoLines
+                title={trip.driver}
+                note={
+                  <>
+                    {trip.route}
+                    <ClientOnly>
+                      , due {formatDate(trip.scheduledStart, 'HH:mm')}
+                    </ClientOnly>
+                  </>
+                }
+                className="flex-1"
+              />
+              <span className="tone-warning shrink-0 text-right text-(--tone-ink)">
+                <span className="block text-lg/5 font-semibold tabular-nums">
+                  {getMinutesLate(trip)}
                 </span>
-                <Plate number={trip.vehicle} className="text-[11px]/3.75" />
-              </p>
-            </div>
+                <span className="block text-[11px]/4">min late</span>
+              </span>
+            </DetailTrigger>
           </li>
         ))}
       </ul>

@@ -31,6 +31,8 @@ interface ManagementPageProps<T extends RowData> {
   columns: DataTableColumn<T>[];
   /** In the order to show. */
   statuses: Status[];
+  /** Content of the dialog that a row opens. */
+  renderDetails: (row: T) => ReactNode;
 }
 
 export default function ManagementPage<T extends RowData & { status: Status }>({
@@ -42,6 +44,7 @@ export default function ManagementPage<T extends RowData & { status: Status }>({
   rows,
   columns,
   statuses,
+  renderDetails,
 }: ManagementPageProps<T>) {
   const table = useDataTable({ data: rows, columns });
   const status = table.state.columnFilters.find(({ id }) => id === 'status');
@@ -80,7 +83,7 @@ export default function ManagementPage<T extends RowData & { status: Status }>({
           />
           {legend}
         </div>
-        <DataTable table={table} label={title} />
+        <DataTable table={table} label={title} renderDetails={renderDetails} />
       </Card>
     </Page>
   );

@@ -8,6 +8,7 @@ import { RouteLeg } from '@/components/common/route-leg';
 import { SpeedCell, SpeedDial } from '@/components/common/speed';
 import { StatusBadge } from '@/components/common/status-badge';
 import type { DataTableColumn } from '@/components/data-table/use-data-table';
+import { RouteDetails } from '@/components/features/details/route-details';
 import { Card } from '@/components/ui/card';
 import ManagementPage from '@/components/views/management/management-page';
 import { getRouteRows, type RouteRow } from '@/services/fleet';
@@ -124,6 +125,7 @@ export default function RoutesManagement() {
       rows={rows}
       columns={columns}
       statuses={['Active', 'Scheduled', 'Idle']}
+      renderDetails={(route) => <RouteDetails route={route} />}
     />
   );
 }

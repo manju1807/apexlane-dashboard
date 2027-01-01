@@ -9,6 +9,7 @@ import { RouteLeg } from '@/components/common/route-leg';
 import { StatusBadge } from '@/components/common/status-badge';
 import { TwoLines } from '@/components/common/two-lines';
 import type { DataTableColumn } from '@/components/data-table/use-data-table';
+import { TripDetails } from '@/components/features/details/trip-details';
 import ManagementPage from '@/components/views/management/management-page';
 import { getTripRows, type TripRow } from '@/services/fleet';
 import { getMinutesLate } from '@/utils/fleetStatus';
@@ -167,6 +168,7 @@ export default function TripsManagement() {
       rows={rows}
       columns={columns}
       statuses={STATUS_ORDER}
+      renderDetails={(trip) => <TripDetails trip={trip} />}
     />
   );
 }

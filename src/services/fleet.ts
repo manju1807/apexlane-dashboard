@@ -2,7 +2,7 @@ import { Drivers } from '@/constants/drivers';
 import { RoutesMock } from '@/constants/routes';
 import { TripsMock } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
-import type { Trip } from '@/types';
+import type { Trip, Vehicle } from '@/types';
 import {
   type DocumentsStatus,
   getDocumentsStatus,
@@ -110,6 +110,12 @@ export const getTripRows = (): TripRow[] =>
       status: getTripStatus(trip),
     };
   });
+
+export const getTripRow = (id: number): TripRow | undefined =>
+  getTripRows().find((trip) => trip.id === id);
+
+export const getVehicle = (id: number): Vehicle | undefined =>
+  Vehicles.find((vehicle) => vehicle.id === id);
 
 export const getRouteRows = (): RouteRow[] =>
   RoutesMock.map((route) => {
