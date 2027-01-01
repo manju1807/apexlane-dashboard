@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Fuel,
   Home,
+  type LucideIcon,
   MapPin,
   Navigation,
   Route,
@@ -14,7 +15,7 @@ import {
 // Update the MenuSection type to include isDisabled
 declare module '@/types/sidebar' {
   interface MenuItem {
-    icon: any;
+    icon: LucideIcon;
     label: string;
     href: string;
     isDisabled?: boolean;
@@ -38,7 +39,7 @@ export const MENU_STRUCTURE: MenuSection[] = [
         icon: Navigation,
         label: 'Active Routes',
         href: '/dashboard/routes-management',
-        isDisabled: true, // Disabled for demonstration
+        isDisabled: false,
       },
     ],
   },
@@ -55,14 +56,14 @@ export const MENU_STRUCTURE: MenuSection[] = [
         icon: Truck,
         label: 'Vehicles',
         href: '/dashboard/vehicle-management',
-        isDisabled: true,
+        isDisabled: false,
       },
       {
         icon: Route,
         label: 'Trips',
         href: '/dashboard/trips-management',
-        isDisabled: true,
-      }, // Disabled for demonstration
+        isDisabled: false,
+      },
     ],
   },
   {
@@ -78,13 +79,13 @@ export const MENU_STRUCTURE: MenuSection[] = [
         icon: AlertCircle,
         label: 'Trip Alerts',
         href: '/dashboard/reports/alerts',
-        isDisabled: false, // Disabled for demonstration
+        isDisabled: false,
       },
       {
         icon: Fuel,
         label: 'Fuel & Maintenance',
         href: '/dashboard/reports/maintenance',
-        isDisabled: false, // Disabled for demonstration
+        isDisabled: false,
       },
     ],
   },

@@ -1,26 +1,26 @@
 'use client';
 
-import React from 'react';
+import { Button } from '@/components/ui/button';
 import {
-  useReactTable,
-  getCoreRowModel,
+  type ColumnDef,
+  type OnChangeFn,
+  type PaginationState,
+  type RowSelectionState,
+  type SortingState,
+  type Table,
   flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
-  getFilteredRowModel,
-  ColumnDef,
-  Table,
-  OnChangeFn,
-  PaginationState,
-  RowSelectionState,
+  useReactTable,
 } from '@tanstack/react-table';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import React from 'react';
 
 interface DataTableProps<T> {
   data: T[];
-  columns: ColumnDef<T, any>[];
+  columns: ColumnDef<T>[];
   title: string;
   showCheckbox?: boolean;
   sorting: SortingState;
@@ -52,7 +52,7 @@ export default function DataTable<T>({
       return columns;
     }
 
-    const checkboxColumn: ColumnDef<T, any> = {
+    const checkboxColumn: ColumnDef<T> = {
       id: 'select',
       header: ({ table }: { table: Table<T> }) => (
         <input
@@ -129,16 +129,17 @@ export default function DataTable<T>({
           </tbody>
         </table>
       </div>
-      <div className="flex flex-row items-center justify-start md:justify-end gap-4 p-4 md:p-6">
+      <div className="flex flex-row flex-wrap items-center justify-start md:justify-end gap-4 p-4 md:p-6">
         <div className="flex items-center gap-2 w-full md:w-auto">
           <span className="text-sm text-muted-foreground whitespace-nowrap">
             Rows per page:
           </span>
           <select
+            aria-label="Rows per page"
             className="border border-border bg-accent rounded px-2 py-1"
             value={pagination.pageSize}
             onChange={(e) =>
-              setPagination({ ...pagination, pageSize: Number(e.target.value) })
+              setPagination({ pageIndex: 0, pageSize: Number(e.target.value) })
             }
           >
             {[5, 10, 15, 20, 25, 30].map((pageSize) => (
@@ -171,6 +172,7 @@ export default function DataTable<T>({
                 })
               }
               disabled={pagination.pageIndex === 0}
+              aria-label="Previous page"
               className="p-1"
             >
               <ChevronLeft size={16} />
@@ -186,6 +188,7 @@ export default function DataTable<T>({
               disabled={
                 (pagination.pageIndex + 1) * pagination.pageSize >= data.length
               }
+              aria-label="Next page"
               className="p-1"
             >
               <ChevronRight size={16} />

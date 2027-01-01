@@ -4,6 +4,7 @@ import { VehicleMaintenanceMock as Maintenance } from '@/constants/maintenance-r
 import { RoutesMock as Routes } from '@/constants/routes';
 import { TripsMock as Trips } from '@/constants/trips';
 import { Vehicles } from '@/constants/vehicles';
+import { isTripDelayed } from '@/utils/fleetStatus';
 import { getOverviewMetrics } from './driver';
 
 export const getDashboardStats = () => {
@@ -33,15 +34,7 @@ export const getDashboardStats = () => {
       inProgress: activeTrips.length,
       scheduled: Trips.filter((t: Trip) => !t.start_time).length,
       completed: Trips.filter((t: Trip) => t.end_time).length,
-      delayed: Trips.filter((t: Trip) => {
-        if (!t.scheduled_start_time || !t.start_time) {
-          return false;
-        }
-        const diff =
-          new Date(t.start_time).getTime() -
-          new Date(t.scheduled_start_time).getTime();
-        return diff > 15 * 60 * 1000; // 15 minutes delay
-      }).length,
+      delayed: Trips.filter(isTripDelayed).length,
     },
     routes: {
       total: Routes.length,
