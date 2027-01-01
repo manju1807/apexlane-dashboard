@@ -40,12 +40,12 @@ export const MAP_PALETTES: Record<MapTheme, MapPalette> = {
     building: '#2f3450',
     border: '#3f4268',
     road: '#3b4163',
-    mainRoad: '#64619c',
+    mainRoad: '#585b88',
     roadEdge: '#22273a',
     label: '#b9b8d6',
     route: '#33c8da',
     routeLate: '#ffb269',
-    selected: '#a27dff',
+    selected: '#8f85f3',
   },
 };
 

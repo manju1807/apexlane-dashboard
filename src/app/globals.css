@@ -71,14 +71,14 @@
   --destructive-foreground: 0 0% 98%;
   --border: 232 19% 33%;
   --input: 232 19% 36%;
-  --ring: 260 80% 80%;
+  --ring: 245 80% 82%;
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
   --chart-3: 30 80% 55%;
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
-  --gradient-purple-start: 259 76% 64%;
-  --gradient-purple-end: 276 58% 54%;
+  --gradient-purple-start: 245 60% 63%;
+  --gradient-purple-end: 245 40% 50%;
   --card-shadow: 0 2px 6px rgb(15 20 34 / 0.3);
   --card-shadow-hover: 0 8px 24px rgb(15 20 34 / 0.45);
 }
@@ -271,10 +271,10 @@
   --tone: var(--color-primary-500);
   --tone-soft: var(--color-primary-100);
   --tone-ink: var(--color-primary-900);
-  /* Dark has its own, more violet purple. */
+  /* Dark has the same hue, a little calmer. */
   @variant dark {
     --tone: var(--color-brand);
-    --tone-soft: color-mix(in srgb, var(--color-brand) 30%, var(--color-card));
+    --tone-soft: color-mix(in srgb, var(--color-brand) 25%, var(--color-card));
     --tone-ink: color-mix(in srgb, var(--color-brand) 35%, white);
   }
 }
